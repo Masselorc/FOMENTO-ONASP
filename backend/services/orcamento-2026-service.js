@@ -165,6 +165,8 @@ const CAMPOS_NOVOS_PERMITIDOS = new Set([
   "categoria",
   "descricao",
   "natureza",
+  "valor_previsto",
+  "valorPrevisto",
   "valor_estimado_pesquisa_preco",
   "valorEstimadoPesquisaPreco",
   "processo_autuado",
@@ -989,63 +991,67 @@ async function executarAjustesOperacionaisOrcamento2026() {
   const updatedAt = new Date().toISOString();
 
   await withTransaction(async (client) => {
-    await client.query(`
-      UPDATE orcamento_2026
-      SET valor_previsto = $1,
-          valor_unitario = $2,
-          valor_estimado_pesquisa_preco = $3,
-          atualizado_em = $4
-      WHERE id = $5
-        AND (
-          valor_previsto IS DISTINCT FROM $1
-          OR valor_unitario IS DISTINCT FROM $2
-          OR valor_estimado_pesquisa_preco IS DISTINCT FROM $3
-        )
-    `, [
-      VALOR_ORIGINAL_MODELO_LOCAL_IA,
-      VALOR_UNITARIO_MODELO_LOCAL_IA,
-      VALOR_ESTIMADO_MODELO_LOCAL_IA,
-      updatedAt,
-      ITEM_MODELO_LOCAL_IA_ID
+    async function camposEditadosPorRegistro(registroId) {
+      const { rows: historicoRows } = await client.query(`
+        SELECT DISTINCT campo FROM historico_alteracoes
+        WHERE pagina = $1 AND registro = $2
+      `, [PAGINA, registroId]);
+      return new Set(historicoRows.map(({ campo }) => ALIASES_CAMPOS_EDITAVEIS[campo] || campo));
+    }
+
+    async function aplicarAjusteSeNaoEditado(registroId, ajustes) {
+      const editados = await camposEditadosPorRegistro(registroId);
+      const aplicaveis = ajustes.filter(({ campo }) => !editados.has(campo));
+      if (!aplicaveis.length) return;
+
+      const params = aplicaveis.map(({ valor }) => valor);
+      params.push(updatedAt);
+      const idxAtualizado = params.length;
+      const setSql = aplicaveis.map(({ campo }, idx) => `${campo} = $${idx + 1}`).join(", ");
+      const condicoesSql = aplicaveis.map(({ campo }, idx) => `${campo} IS DISTINCT FROM $${idx + 1}`).join(" OR ");
+      params.push(registroId);
+      const idxId = params.length;
+      await client.query(`
+        UPDATE orcamento_2026
+        SET ${setSql},
+            atualizado_em = $${idxAtualizado}
+        WHERE id = $${idxId}
+          AND (${condicoesSql})
+      `, params);
+    }
+
+    await aplicarAjusteSeNaoEditado(ITEM_MODELO_LOCAL_IA_ID, [
+      { campo: "valor_previsto", valor: VALOR_ORIGINAL_MODELO_LOCAL_IA },
+      { campo: "valor_unitario", valor: VALOR_UNITARIO_MODELO_LOCAL_IA },
+      { campo: "valor_estimado_pesquisa_preco", valor: VALOR_ESTIMADO_MODELO_LOCAL_IA },
     ]);
 
-    await client.query(`
-      UPDATE orcamento_2026
-      SET valor_previsto = 150000,
-          valor_estimado_pesquisa_preco = 73100,
-          atualizado_em = $1
-      WHERE id = 'APON-003'
-        AND (
-          valor_previsto IS DISTINCT FROM 150000
-          OR valor_estimado_pesquisa_preco IS DISTINCT FROM 73100
-        )
-    `, [updatedAt]);
+    await aplicarAjusteSeNaoEditado("APON-003", [
+      { campo: "valor_previsto", valor: 150000 },
+      { campo: "valor_estimado_pesquisa_preco", valor: 73100 },
+    ]);
 
-    await client.query(`
-      UPDATE orcamento_2026
-      SET descricao = 'Aquisição de Scanners/Impressoras',
-          valor_previsto = 130000,
-          valor_estimado_pesquisa_preco = 72000,
-          atualizado_em = $1
-      WHERE id = 'APON-002'
-        AND (
-          descricao IS DISTINCT FROM 'Aquisição de Scanners/Impressoras'
-          OR valor_previsto IS DISTINCT FROM 130000
-          OR valor_estimado_pesquisa_preco IS DISTINCT FROM 72000
-        )
-    `, [updatedAt]);
+    await aplicarAjusteSeNaoEditado("APON-002", [
+      { campo: "descricao", valor: "Aquisição de Scanners/Impressoras" },
+      { campo: "valor_previsto", valor: 130000 },
+      { campo: "valor_estimado_pesquisa_preco", valor: 72000 },
+    ]);
 
-    await client.query(`
-      UPDATE orcamento_2026_movimentacoes
-      SET valor = 76900
-      WHERE origem_id = 'APON-003' AND destino_id = 'APON-005' AND ativo = true AND valor IS DISTINCT FROM 76900
-    `);
+    if (!(await camposEditadosPorRegistro("APON-003")).has("alocacao_saldo")) {
+      await client.query(`
+        UPDATE orcamento_2026_movimentacoes
+        SET valor = 76900
+        WHERE origem_id = 'APON-003' AND destino_id = 'APON-005' AND ativo = true AND valor IS DISTINCT FROM 76900
+      `);
+    }
 
-    await client.query(`
-      UPDATE orcamento_2026_movimentacoes
-      SET valor = 58000
-      WHERE origem_id = 'APON-002' AND destino_id = 'APON-005' AND ativo = true AND valor IS DISTINCT FROM 58000
-    `);
+    if (!(await camposEditadosPorRegistro("APON-002")).has("alocacao_saldo")) {
+      await client.query(`
+        UPDATE orcamento_2026_movimentacoes
+        SET valor = 58000
+        WHERE origem_id = 'APON-002' AND destino_id = 'APON-005' AND ativo = true AND valor IS DISTINCT FROM 58000
+      `);
+    }
 
     await client.query(`
       UPDATE orcamento_2026
@@ -1133,12 +1139,45 @@ async function garantirColunasOrcamento2026Postgres() {
   `);
 }
 
+async function converterVinculadosAutonomos() {
+  const { rows: vinculadosTodos } = await query(
+    `SELECT * FROM orcamento_2026 WHERE tipo_processo = $1 AND ativo = true`,
+    ["VINCULADO"]
+  );
+  const vinculados = vinculadosTodos.filter((registro) => String(registro.tipo_processo || "").toUpperCase() === "VINCULADO");
+  if (!vinculados.length) return;
+  const atualizadoEm = new Date().toISOString();
+  await withTransaction(async (client) => {
+    for (const atual of vinculados) {
+      await client.query(`
+        UPDATE orcamento_2026
+        SET tipo_processo = 'PRINCIPAL',
+            processo_pai_id = '',
+            origem_recurso_id = '',
+            ordem_exibicao = NULL,
+            valor_alocado_origem = 0,
+            compoe_orcamento = true,
+            atualizado_em = $1
+        WHERE id = $2
+      `, [atualizadoEm, atual.id]);
+      await registrarHistoricoPostgres(client, {
+        pagina: PAGINA,
+        registro: atual.id,
+        campo: "tipo_processo",
+        valorAnterior: atual.tipo_processo || "VINCULADO",
+        valorNovo: "PRINCIPAL",
+      });
+    }
+  });
+}
+
 async function inicializarOrcamento2026() {
   await garantirColunasOrcamento2026Postgres();
   await executarBackfillOrcamento();
   await executarBackfillAutuacaoPorStatus();
   await executarBackfillClassificacaoGerencial();
   await executarAjustesOperacionaisOrcamento2026();
+  await converterVinculadosAutonomos();
 }
 
 function linhaParaItem(linha) {
@@ -1758,11 +1797,20 @@ function validarNovos(novos) {
     const processoAutuadoInformado = valorParaBanco("processo_autuado", item.processo_autuado ?? item.processoAutuado);
     const status = valorParaBanco("status", item.status || "PLANEJADO");
     const sincronizado = sincronizarStatusEProcessoAutuado(status, processoAutuadoInformado);
+    const brutoPrevisto = item.valor_previsto ?? item.valorPrevisto;
+    if (brutoPrevisto === undefined || brutoPrevisto === null || String(brutoPrevisto).trim() === "") {
+      throw new Error("Valor previsto é obrigatório para novo processo.");
+    }
+    const valorPrevisto = valorParaBanco("valor_previsto", brutoPrevisto);
+    if (!(Number(valorPrevisto) > 0)) {
+      throw new Error("Valor previsto deve ser maior que zero.");
+    }
     return preencherColunas({
       id,
       categoria: limparTexto(item.categoria) || "Outros processos de interesse da Ouvidoria",
       descricao,
       natureza: limparTexto(item.natureza),
+      valor_previsto: valorPrevisto,
       valor_estimado_pesquisa_preco: valorParaBanco(
         "valor_estimado_pesquisa_preco",
         item.valor_estimado_pesquisa_preco ?? item.valorEstimadoPesquisaPreco
@@ -1777,7 +1825,7 @@ function validarNovos(novos) {
       pendencia_atual: limparTexto(item.pendencia_atual ?? item.pendenciaAtual),
       observacao: limparTexto(item.observacao),
       classificacao_gerencial: "NAO_APARELHAMENTO",
-      compoe_orcamento: false,
+      compoe_orcamento: true,
       ativo: true
     });
   });
@@ -1804,6 +1852,19 @@ async function salvarOrcamento2026({ password, changes, novos, inativos }) {
   }
 
   await inicializarOrcamento2026();
+  if (novosItens.length) {
+    const { rows: frentesCredito } = await query(`SELECT frente, valor_disponivel, atualizado_em FROM orcamento_2026_frentes`);
+    const totalCreditoFrentes = frentesCredito.reduce((total, frente) => total + (Number(frente.valor_disponivel) || 0), 0);
+    const creditoTotal = totalCreditoFrentes > 0 ? arredondarMoeda(totalCreditoFrentes) : 6100000;
+    const { rows: registrosCredito } = await query(`SELECT * FROM orcamento_2026`);
+    const reservadoAtual = registrosCredito
+      .filter((registro) => valorBooleano(registro.ativo) && valorBooleano(registro.compoe_orcamento))
+      .reduce((total, registro) => total + (Number(registro.valor_previsto) || 0), 0);
+    const previstoNovos = novosItens.reduce((total, item) => total + (Number(item.valor_previsto) || 0), 0);
+    if (arredondarMoeda(reservadoAtual + previstoNovos) > arredondarMoeda(creditoTotal)) {
+      return { success: false, message: "Valor previsto excede o crédito disponível." };
+    }
+  }
   const updatedAt = new Date().toISOString();
   const selectAtualSql = "SELECT * FROM orcamento_2026 WHERE id = $1";
   const insertNovoSql = `

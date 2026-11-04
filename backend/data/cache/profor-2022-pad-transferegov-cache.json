@@ -1,16 +1,16 @@
 {
   "versao": 1,
   "origem": "transferegov",
-  "geradoEm": "2026-08-31T15:50:30.349Z",
+  "geradoEm": "2026-10-02T13:51:00.923Z",
   "totalConvenios": 15,
-  "totalItens": 525,
-  "hashGlobal": "21b0e7f0ac967fbfed5c0cb668c13dd1a1b19655e8b45962541973733596ad3b",
+  "totalItens": 516,
+  "hashGlobal": "9fcff68b2ae267abeb18cb8ab55d53a31a20d5db2cb9143ab13cc6e7ca4f8682",
   "convenios": [
     {
       "numeroConvenio": "937698",
       "uf": "MT",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 12,
       "totalizadores": {
         "concedente": "",
@@ -199,7 +199,7 @@
       "numeroConvenio": "937216",
       "uf": "GO",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 50,
       "totalizadores": {
         "concedente": "",
@@ -920,7 +920,7 @@
       "numeroConvenio": "937871",
       "uf": "PR",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 17,
       "totalizadores": {
         "concedente": "",
@@ -1179,7 +1179,7 @@
       "numeroConvenio": "937592",
       "uf": "AM",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 11,
       "totalizadores": {
         "concedente": "",
@@ -1354,7 +1354,7 @@
       "numeroConvenio": "937782",
       "uf": "AC",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 34,
       "totalizadores": {
         "concedente": "",
@@ -1851,7 +1851,7 @@
       "numeroConvenio": "937265",
       "uf": "MS",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 72,
       "totalizadores": {
         "concedente": "",
@@ -2880,7 +2880,7 @@
       "numeroConvenio": "938277",
       "uf": "MA",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 45,
       "totalizadores": {
         "concedente": "",
@@ -3531,7 +3531,7 @@
       "numeroConvenio": "937818",
       "uf": "PB",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 14,
       "totalizadores": {
         "concedente": "",
@@ -3748,7 +3748,7 @@
       "numeroConvenio": "938128",
       "uf": "SP",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 47,
       "totalizadores": {
         "concedente": "",
@@ -4427,7 +4427,7 @@
       "numeroConvenio": "937780",
       "uf": "PI",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 23,
       "totalizadores": {
         "concedente": "",
@@ -4770,8 +4770,8 @@
       "numeroConvenio": "937917",
       "uf": "RO",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
-      "totalItens": 37,
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
+      "totalItens": 28,
       "totalizadores": {
         "concedente": "",
         "convenente": "",
@@ -4780,7 +4780,7 @@
         "valorTotalExecutado": 13450,
         "saldoTotal": 220622.01
       },
-      "hashConteudo": "00c39f1a3302eafd469ae68b56b782293d8e20e0c25b65dd0e3ce30cc027c232",
+      "hashConteudo": "7fcfb6b9ed7952419ad5349217fa410ecc5d4f55142526e1e020805048b93121",
       "aptoParaImportacaoTecnica": true,
       "bloqueiosTecnicos": [],
       "avisos": [],
@@ -4788,7 +4788,7 @@
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Descanso Ergonômico Apoio de punho para",
+          "descricao": "Descanso de punhos ergonômico",
           "codigoNaturezaDespesa": "33903099",
           "codigoNaturezaNormalizado": "33903099",
           "natureza": "CUSTEIO",
@@ -4808,10 +4808,10 @@
           "natureza": "CUSTEIO",
           "unidade": "UN",
           "quantidade": 400,
-          "valorUnitario": 43,
-          "valorTotalPrevisto": 17200,
+          "valorUnitario": 10,
+          "valorTotalPrevisto": 4000,
           "valorTotalExecutado": 4000,
-          "saldo": 13200
+          "saldo": 0
         },
         {
           "instrumento": "937917",
@@ -4822,10 +4822,10 @@
           "natureza": "CUSTEIO",
           "unidade": "UN",
           "quantidade": 275,
-          "valorUnitario": 21.17,
-          "valorTotalPrevisto": 5820.83,
+          "valorUnitario": 18,
+          "valorTotalPrevisto": 4950,
           "valorTotalExecutado": 4950,
-          "saldo": 870.83
+          "saldo": 0
         },
         {
           "instrumento": "937917",
@@ -4836,10 +4836,10 @@
           "natureza": "CUSTEIO",
           "unidade": "UN",
           "quantidade": 100,
-          "valorUnitario": 54.33,
-          "valorTotalPrevisto": 5433.33,
+          "valorUnitario": 45,
+          "valorTotalPrevisto": 4500,
           "valorTotalExecutado": 4500,
-          "saldo": 933.33
+          "saldo": 0
         },
         {
           "instrumento": "937917",
@@ -4864,10 +4864,10 @@
           "natureza": "CAPITAL",
           "unidade": "UN",
           "quantidade": 2,
-          "valorUnitario": 3435.74,
-          "valorTotalPrevisto": 6871.47,
+          "valorUnitario": 4424.39,
+          "valorTotalPrevisto": 8848.78,
           "valorTotalExecutado": 0,
-          "saldo": 6871.47
+          "saldo": 8848.78
         },
         {
           "instrumento": "937917",
@@ -4928,7 +4928,7 @@
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Projetor 3.400 lumens, Hdmi.",
+          "descricao": "Projetor 3.400 lumens",
           "codigoNaturezaDespesa": "44905233",
           "codigoNaturezaNormalizado": "44905233",
           "natureza": "CAPITAL",
@@ -4962,57 +4962,57 @@
           "natureza": "CAPITAL",
           "unidade": "UN",
           "quantidade": 1,
-          "valorUnitario": 1295.52,
-          "valorTotalPrevisto": 1295.52,
+          "valorUnitario": 2331,
+          "valorTotalPrevisto": 2331,
           "valorTotalExecutado": 0,
-          "saldo": 1295.52
+          "saldo": 2331
         },
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Monitor 23 polegadas",
+          "descricao": "Monitor de 23 polegadas",
           "codigoNaturezaDespesa": "44905235",
           "codigoNaturezaNormalizado": "44905235",
           "natureza": "CAPITAL",
           "unidade": "UN",
-          "quantidade": 8,
-          "valorUnitario": 1053.33,
-          "valorTotalPrevisto": 8426.64,
+          "quantidade": 20,
+          "valorUnitario": 775.08,
+          "valorTotalPrevisto": 15501.6,
           "valorTotalExecutado": 0,
-          "saldo": 8426.64
+          "saldo": 15501.6
         },
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Notebook core i7 8GB 512GB SSD Tela Full",
+          "descricao": "Notebook",
           "codigoNaturezaDespesa": "44905235",
           "codigoNaturezaNormalizado": "44905235",
           "natureza": "CAPITAL",
           "unidade": "UN",
           "quantidade": 2,
-          "valorUnitario": 6546.04,
-          "valorTotalPrevisto": 13092.07,
+          "valorUnitario": 8200,
+          "valorTotalPrevisto": 16400,
           "valorTotalExecutado": 0,
-          "saldo": 13092.07
+          "saldo": 16400
         },
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Cadeira Longarina 3 lugares",
+          "descricao": "Cadeira em Longarina 3 lugares",
           "codigoNaturezaDespesa": "44905242",
           "codigoNaturezaNormalizado": "44905242",
           "natureza": "CAPITAL",
           "unidade": "UN",
-          "quantidade": 4,
-          "valorUnitario": 858.03,
-          "valorTotalPrevisto": 3432.11,
+          "quantidade": 7,
+          "valorUnitario": 2594.94,
+          "valorTotalPrevisto": 18164.58,
           "valorTotalExecutado": 0,
-          "saldo": 3432.11
+          "saldo": 18164.58
         },
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Apoiador de pés ergonômico",
+          "descricao": "Apoio de pés ergonômico",
           "codigoNaturezaDespesa": "44905299",
           "codigoNaturezaNormalizado": "44905299",
           "natureza": "CAPITAL",
@@ -5026,44 +5026,16 @@
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Ar Condicionado Split 30.000 BTUS (insta",
-          "codigoNaturezaDespesa": "44905299",
-          "codigoNaturezaNormalizado": "44905299",
-          "natureza": "CAPITAL",
-          "unidade": "UN",
-          "quantidade": 1,
-          "valorUnitario": 4296.92,
-          "valorTotalPrevisto": 4296.92,
-          "valorTotalExecutado": 0,
-          "saldo": 4296.92
-        },
-        {
-          "instrumento": "937917",
-          "tipoDespesa": "BEM",
-          "descricao": "Ar Condicionado Split12.000 BTUS (instalado)",
-          "codigoNaturezaDespesa": "44905299",
-          "codigoNaturezaNormalizado": "44905299",
-          "natureza": "CAPITAL",
-          "unidade": "UN",
-          "quantidade": 5,
-          "valorUnitario": 1823,
-          "valorTotalPrevisto": 9114.98,
-          "valorTotalExecutado": 0,
-          "saldo": 9114.98
-        },
-        {
-          "instrumento": "937917",
-          "tipoDespesa": "BEM",
-          "descricao": "Armário Alto Organizado",
+          "descricao": "Armário Alto",
           "codigoNaturezaDespesa": "44905299",
           "codigoNaturezaNormalizado": "44905299",
           "natureza": "CAPITAL",
           "unidade": "UN",
           "quantidade": 3,
-          "valorUnitario": 884.9,
-          "valorTotalPrevisto": 2654.71,
+          "valorUnitario": 1367.28,
+          "valorTotalPrevisto": 4101.84,
           "valorTotalExecutado": 0,
-          "saldo": 2654.71
+          "saldo": 4101.84
         },
         {
           "instrumento": "937917",
@@ -5074,108 +5046,66 @@
           "natureza": "CAPITAL",
           "unidade": "UN",
           "quantidade": 11,
-          "valorUnitario": 561.24,
-          "valorTotalPrevisto": 6173.64,
+          "valorUnitario": 1130.3,
+          "valorTotalPrevisto": 12433.3,
           "valorTotalExecutado": 0,
-          "saldo": 6173.64
+          "saldo": 12433.3
         },
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Cadeira Executiva em Longarina",
+          "descricao": "Central de ar-condicionado de 12.000 BTU/h",
           "codigoNaturezaDespesa": "44905299",
           "codigoNaturezaNormalizado": "44905299",
           "natureza": "CAPITAL",
           "unidade": "UN",
-          "quantidade": 3,
-          "valorUnitario": 2594.94,
-          "valorTotalPrevisto": 7784.82,
+          "quantidade": 8,
+          "valorUnitario": 2999,
+          "valorTotalPrevisto": 23992,
           "valorTotalExecutado": 0,
-          "saldo": 7784.82
+          "saldo": 23992
         },
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Central de ar 12.000 mil btus inverter",
-          "codigoNaturezaDespesa": "44905299",
-          "codigoNaturezaNormalizado": "44905299",
-          "natureza": "CAPITAL",
-          "unidade": "UN",
-          "quantidade": 3,
-          "valorUnitario": 2149,
-          "valorTotalPrevisto": 6447,
-          "valorTotalExecutado": 0,
-          "saldo": 6447
-        },
-        {
-          "instrumento": "937917",
-          "tipoDespesa": "BEM",
-          "descricao": "Central de ar 18.000 mil btus inverter",
+          "descricao": "Central de ar-condicionado de 18.000 BTU/h",
           "codigoNaturezaDespesa": "44905299",
           "codigoNaturezaNormalizado": "44905299",
           "natureza": "CAPITAL",
           "unidade": "UN",
           "quantidade": 2,
-          "valorUnitario": 3479.7,
-          "valorTotalPrevisto": 6959.39,
+          "valorUnitario": 4100,
+          "valorTotalPrevisto": 8200,
           "valorTotalExecutado": 0,
-          "saldo": 6959.39
+          "saldo": 8200
         },
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Computador 8gb Ddr4 Ssd 240 gb Monitor 1",
-          "codigoNaturezaDespesa": "44905299",
-          "codigoNaturezaNormalizado": "44905299",
-          "natureza": "CAPITAL",
-          "unidade": "UN",
-          "quantidade": 2,
-          "valorUnitario": 2429.77,
-          "valorTotalPrevisto": 4859.53,
-          "valorTotalExecutado": 0,
-          "saldo": 4859.53
-        },
-        {
-          "instrumento": "937917",
-          "tipoDespesa": "BEM",
-          "descricao": "Computador de Mesa (desktop) PROCESSADOR",
-          "codigoNaturezaDespesa": "44905299",
-          "codigoNaturezaNormalizado": "44905299",
-          "natureza": "CAPITAL",
-          "unidade": "UN",
-          "quantidade": 12,
-          "valorUnitario": 2928.39,
-          "valorTotalPrevisto": 35140.64,
-          "valorTotalExecutado": 0,
-          "saldo": 35140.64
-        },
-        {
-          "instrumento": "937917",
-          "tipoDespesa": "BEM",
-          "descricao": "Câmera Digital T100 18mp Lente 18 55mm W",
+          "descricao": "Central de ar-condicionado de 30.000 BTU/h",
           "codigoNaturezaDespesa": "44905299",
           "codigoNaturezaNormalizado": "44905299",
           "natureza": "CAPITAL",
           "unidade": "UN",
           "quantidade": 1,
-          "valorUnitario": 4766.75,
-          "valorTotalPrevisto": 4766.75,
+          "valorUnitario": 5444,
+          "valorTotalPrevisto": 5444,
           "valorTotalExecutado": 0,
-          "saldo": 4766.75
+          "saldo": 5444
         },
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Estabilizador",
+          "descricao": "Computador de Mesa (Desktop)",
           "codigoNaturezaDespesa": "44905299",
           "codigoNaturezaNormalizado": "44905299",
           "natureza": "CAPITAL",
           "unidade": "UN",
-          "quantidade": 5,
-          "valorUnitario": 531.69,
-          "valorTotalPrevisto": 2658.45,
+          "quantidade": 14,
+          "valorUnitario": 2928.39,
+          "valorTotalPrevisto": 40997.46,
           "valorTotalExecutado": 0,
-          "saldo": 2658.45
+          "saldo": 40997.46
         },
         {
           "instrumento": "937917",
@@ -5194,77 +5124,35 @@
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "MONITOR WIDESCREEN 24MK430H - 23.8' LED,",
+          "descricao": "Nobreak 1.500Va",
           "codigoNaturezaDespesa": "44905299",
           "codigoNaturezaNormalizado": "44905299",
           "natureza": "CAPITAL",
           "unidade": "UN",
-          "quantidade": 12,
-          "valorUnitario": 775.08,
-          "valorTotalPrevisto": 9300.96,
+          "quantidade": 20,
+          "valorUnitario": 533.02,
+          "valorTotalPrevisto": 10660.4,
           "valorTotalExecutado": 0,
-          "saldo": 9300.96
+          "saldo": 10660.4
         },
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Nobreak 1.200 VA",
-          "codigoNaturezaDespesa": "44905299",
-          "codigoNaturezaNormalizado": "44905299",
-          "natureza": "CAPITAL",
-          "unidade": "UN",
-          "quantidade": 5,
-          "valorUnitario": 866.07,
-          "valorTotalPrevisto": 4330.33,
-          "valorTotalExecutado": 0,
-          "saldo": 4330.33
-        },
-        {
-          "instrumento": "937917",
-          "tipoDespesa": "BEM",
-          "descricao": "Nobreak 1200Va 120V",
-          "codigoNaturezaDespesa": "44905299",
-          "codigoNaturezaNormalizado": "44905299",
-          "natureza": "CAPITAL",
-          "unidade": "UN",
-          "quantidade": 12,
-          "valorUnitario": 827.85,
-          "valorTotalPrevisto": 9934.16,
-          "valorTotalExecutado": 0,
-          "saldo": 9934.16
-        },
-        {
-          "instrumento": "937917",
-          "tipoDespesa": "BEM",
-          "descricao": "Nobreak XNB 720 VA - 120V",
-          "codigoNaturezaDespesa": "44905299",
-          "codigoNaturezaNormalizado": "44905299",
-          "natureza": "CAPITAL",
-          "unidade": "UN",
-          "quantidade": 8,
-          "valorUnitario": 438.9,
-          "valorTotalPrevisto": 3511.23,
-          "valorTotalExecutado": 0,
-          "saldo": 3511.23
-        },
-        {
-          "instrumento": "937917",
-          "tipoDespesa": "BEM",
-          "descricao": "Scanner Portátil i940 Preto USB",
+          "descricao": "Saldo Remanescente",
           "codigoNaturezaDespesa": "44905299",
           "codigoNaturezaNormalizado": "44905299",
           "natureza": "CAPITAL",
           "unidade": "UN",
           "quantidade": 1,
-          "valorUnitario": 1399,
-          "valorTotalPrevisto": 1399,
+          "valorUnitario": 5445.39,
+          "valorTotalPrevisto": 5445.39,
           "valorTotalExecutado": 0,
-          "saldo": 1399
+          "saldo": 5445.39
         },
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Teclado e mouse sem fio multi slim, abnt",
+          "descricao": "Teclado e mouse sem fio",
           "codigoNaturezaDespesa": "44905299",
           "codigoNaturezaNormalizado": "44905299",
           "natureza": "CAPITAL",
@@ -5278,21 +5166,7 @@
         {
           "instrumento": "937917",
           "tipoDespesa": "BEM",
-          "descricao": "Televisor 43 Smart TV 4K",
-          "codigoNaturezaDespesa": "44905299",
-          "codigoNaturezaNormalizado": "44905299",
-          "natureza": "CAPITAL",
-          "unidade": "UN",
-          "quantidade": 2,
-          "valorUnitario": 2532.94,
-          "valorTotalPrevisto": 5065.87,
-          "valorTotalExecutado": 0,
-          "saldo": 5065.87
-        },
-        {
-          "instrumento": "937917",
-          "tipoDespesa": "BEM",
-          "descricao": "Webcam Full Hd 4k Microfone Conexão",
+          "descricao": "Webcam Full Hd 4k",
           "codigoNaturezaDespesa": "44905299",
           "codigoNaturezaNormalizado": "44905299",
           "natureza": "CAPITAL",
@@ -5309,17 +5183,17 @@
       "numeroConvenio": "937468",
       "uf": "TO",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 55,
       "totalizadores": {
         "concedente": "",
         "convenente": "",
         "situacao": "",
         "valorTotalPrevisto": 287128.78,
-        "valorTotalExecutado": 38993.91,
-        "saldoTotal": 248134.87
+        "valorTotalExecutado": 39805.87,
+        "saldoTotal": 247322.91
       },
-      "hashConteudo": "90db8aba472ce1d05321e0f52a9db4df52fa3d0b6fd30b6d15d9ea1b4e3e3da0",
+      "hashConteudo": "1f4ddf5024018645e2135b57c146b8ac1a80321b9075321735e6ffb0818d5a54",
       "aptoParaImportacaoTecnica": true,
       "bloqueiosTecnicos": [],
       "avisos": [],
@@ -5573,8 +5447,8 @@
           "quantidade": 4,
           "valorUnitario": 54.99,
           "valorTotalPrevisto": 219.96,
-          "valorTotalExecutado": 0,
-          "saldo": 219.96
+          "valorTotalExecutado": 219.96,
+          "saldo": 0
         },
         {
           "instrumento": "937468",
@@ -5685,8 +5559,8 @@
           "quantidade": 1,
           "valorUnitario": 592,
           "valorTotalPrevisto": 592,
-          "valorTotalExecutado": 0,
-          "saldo": 592
+          "valorTotalExecutado": 592,
+          "saldo": 0
         },
         {
           "instrumento": "937468",
@@ -6100,7 +5974,7 @@
       "numeroConvenio": "937221",
       "uf": "AL",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 27,
       "totalizadores": {
         "concedente": "",
@@ -6499,7 +6373,7 @@
       "numeroConvenio": "937817",
       "uf": "RJ",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 59,
       "totalizadores": {
         "concedente": "",
@@ -6509,7 +6383,7 @@
         "valorTotalExecutado": 163193.05,
         "saldoTotal": 1419825.87
       },
-      "hashConteudo": "d94426bef696b27bf8a7c53da6d84f638f13bea2fe8d12418f6a2802f644c449",
+      "hashConteudo": "b89b0b24d037cc551801114ae1ecf0fc8ada17cfe2684e6826ff078213e31741",
       "aptoParaImportacaoTecnica": true,
       "bloqueiosTecnicos": [],
       "avisos": [],
@@ -7071,8 +6945,8 @@
           "quantidade": 4,
           "valorUnitario": 5737.91,
           "valorTotalPrevisto": 22951.65,
-          "valorTotalExecutado": 0,
-          "saldo": 22951.65
+          "valorTotalExecutado": 23130,
+          "saldo": -178.35
         },
         {
           "instrumento": "937817",
@@ -7239,8 +7113,8 @@
           "quantidade": 1,
           "valorUnitario": 101341.43,
           "valorTotalPrevisto": 101341.43,
-          "valorTotalExecutado": 48986.3,
-          "saldo": 52355.13
+          "valorTotalExecutado": 23468.3,
+          "saldo": 77873.13
         },
         {
           "instrumento": "937817",
@@ -7337,8 +7211,8 @@
           "quantidade": 10,
           "valorUnitario": 177.55,
           "valorTotalPrevisto": 1775.47,
-          "valorTotalExecutado": 0,
-          "saldo": 1775.47
+          "valorTotalExecutado": 2388,
+          "saldo": -612.53
         }
       ]
     },
@@ -7346,7 +7220,7 @@
       "numeroConvenio": "937783",
       "uf": "SC",
       "origemUsada": "http",
-      "extraidoEm": "2026-08-31T15:47:51.717Z",
+      "extraidoEm": "2026-10-02T13:47:35.188Z",
       "totalItens": 22,
       "totalizadores": {
         "concedente": "",

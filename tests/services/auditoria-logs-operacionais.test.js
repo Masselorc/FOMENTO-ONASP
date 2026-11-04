@@ -529,6 +529,66 @@ test("listarOrcamento2026 aplica ajustes operacionais do orçamento", async () =
   assert.ok(updates.some((update) => /DELETE FROM orcamento_2026_frentes/.test(update.sql) && update.params[0] === "Cursos ONASP"));
 });
 
+test("listarOrcamento2026 nao forca valor em execucao editado de APON-002 de volta para 72000", async () => {
+  const linhas = [{
+    ...linhaOrcamento,
+    id: "APON-002",
+    descricao: "Aquisição de Scanners/Impressoras",
+    valor_previsto: 130000,
+    valor_estimado_pesquisa_preco: 55000,
+  }];
+  const { service, updates, historicos } = instalarMockOrcamento({ linhas });
+  historicos.push({
+    pagina: "orcamento-2026",
+    registro: "APON-002",
+    campo: "valor_estimado_pesquisa_preco",
+    valorAnterior: 72000,
+    valorNovo: 55000,
+  });
+
+  await service.listarOrcamento2026();
+
+  assert.ok(
+    !updates.some((update) => /UPDATE orcamento_2026/i.test(update.sql)
+      && /valor_estimado_pesquisa_preco\s*=/.test(update.sql)
+      && update.sql.includes("'APON-002'")
+      && (update.params.includes(72000) || update.sql.includes("72000"))),
+    "listar nao deve forcar APON-002 de volta para 72000 apos edicao",
+  );
+});
+
+test("salvar e listar mantem valor em execucao editado de APON-002", async () => {
+  const linhas = [{
+    ...linhaOrcamento,
+    id: "APON-002",
+    descricao: "Aquisição de Scanners/Impressoras",
+    valor_previsto: 130000,
+    valor_estimado_pesquisa_preco: 72000,
+  }];
+  const { service, updates, historicos } = instalarMockOrcamento({ linhas });
+
+  const resultado = await service.salvarOrcamento2026({
+    password: "senha-correta-testes",
+    changes: { "APON-002": { valor_estimado_pesquisa_preco: 55000 } },
+  });
+  assert.equal(resultado.success, true);
+  assert.ok(historicos.some((h) => h.registro === "APON-002" && h.campo === "valor_estimado_pesquisa_preco"));
+
+  const updateSalvar = updates.find((update) => /UPDATE orcamento_2026/i.test(update.sql)
+    && update.sql.includes("'APON-002'") === false
+    && update.params.includes("APON-002")
+    && update.params.includes(55000));
+  assert.ok(updateSalvar, "salvar deve gravar 55000");
+
+  await service.listarOrcamento2026();
+  assert.ok(
+    !updates.some((update) => /UPDATE orcamento_2026/i.test(update.sql)
+      && update.sql.includes("'APON-002'")
+      && (update.params.includes(72000) || update.sql.includes("72000"))),
+    "listar apos salvar nao deve reverter 55000 para 72000",
+  );
+});
+
 test("listarOrcamento2026 mantém empenho e execução do processo vinculado separados do pai", async () => {
   const pai = {
     ...linhaOrcamento,

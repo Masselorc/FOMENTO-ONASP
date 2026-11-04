@@ -72,6 +72,10 @@ function montarChaveItem(mae, payload) {
 }
 
 function montarContextoItem(mae, payload) {
+  const natureza = String(mae.natureza || "NAO_INFORMADO").trim().toUpperCase();
+  if (payload.natureza !== undefined && String(payload.natureza).trim().toUpperCase() !== natureza) {
+    throw new RevisoesPlanoDecisaoError("A natureza informada difere da linha-mãe. Atualize a tela de Revisões PAD antes de salvar.", 409);
+  }
   const numeroConvenio = String(payload.numeroConvenio || mae.numeroConvenio || "").trim();
   const descricao = String(payload.descricao || mae.descricao || "").trim();
   return {
@@ -81,7 +85,7 @@ function montarContextoItem(mae, payload) {
     uf: String(payload.uf || mae.uf || "").trim().toUpperCase(),
     descricao,
     descricaoNormalizada: normalizarDescricaoRateioProfor(descricao),
-    natureza: String(payload.natureza || mae.natureza || "NAO_INFORMADO").trim().toUpperCase(),
+    natureza,
     codigoNatureza: String(payload.codigoNatureza || mae.codigoNatureza || "N/A").trim(),
     quantidadeOriginal: arredondar(payload.quantidadeOriginal ?? mae.quantidadeOriginal, 6),
     valorUnitario: arredondar(payload.valorUnitario ?? mae.valorUnitario, 6),
@@ -178,22 +182,25 @@ async function obterOuCriarItemConhecido(client, contexto) {
   return Number(info.rows[0].id);
 }
 
-function persistirRateiosOperacionais({ contexto, linhas, evento, detalhe }, opcoes = {}) {
+async function persistirRateiosOperacionais({ contexto, linhas, evento, detalhe }, opcoes = {}) {
+  if (typeof contexto?.natureza !== "string" || !contexto.natureza.trim()) {
+    throw new RevisoesPlanoDecisaoError("Informe a natureza do grupo de rateio antes de salvar.");
+  }
   const executarTransacao = opcoes.withTransaction || withTransaction;
   return executarTransacao(async (client) => {
     const itemConhecidoId = await obterOuCriarItemConhecido(client, contexto);
     const anteriores = (await client.query(`
       SELECT area, natureza, quantidade_referencia, valor_previsto_referencia, percentual_quantidade, percentual_valor
       FROM profor_2022_item_rateios
-      WHERE item_conhecido_id = $1 AND ativo = true
+      WHERE item_conhecido_id = $1 AND natureza = $2 AND ativo = true
       ORDER BY area, natureza
-    `, [itemConhecidoId])).rows;
+    `, [itemConhecidoId, contexto.natureza])).rows;
     const agora = agoraIso();
     await client.query(`
       UPDATE profor_2022_item_rateios
       SET ativo = false, atualizado_em = $1
-      WHERE item_conhecido_id = $2 AND ativo = true
-    `, [agora, itemConhecidoId]);
+      WHERE item_conhecido_id = $2 AND natureza = $3 AND ativo = true
+    `, [agora, itemConhecidoId, contexto.natureza]);
 
     const valorTotal = linhas.reduce((total, linha) => total + linha.valorTotal, 0);
     const novas = [];
@@ -251,12 +258,28 @@ function persistirRateios(parametros, opcoes = {}) {
 }
 
 async function regerarRecargaOperacional(opcoes = {}) {
-  if (opcoes.pularRegerarRecarga) return;
+  if (opcoes.pularRegerarRecarga) {
+    return { executada: false, sucesso: null, aptoParaUsoLocal: null, totalPendenciasRevisao: null, mensagem: null };
+  }
   const regerar = opcoes.carregarPadsOperacional || carregarPadsOperacional;
   try {
-    await regerar({ repoRoot: opcoes.repoRoot });
+    const resultado = await regerar({ repoRoot: opcoes.repoRoot });
+    const sucesso = resultado?.sucesso === true;
+    return {
+      executada: true,
+      sucesso,
+      aptoParaUsoLocal: resultado?.aptoParaUsoLocal === true,
+      totalPendenciasRevisao: Number(resultado?.totalPendenciasRevisao || 0),
+      mensagem: sucesso ? null : "A memória de rateio foi salva, mas a recarga operacional falhou. Refaça a recarga dos PADs para atualizar o plano.",
+    };
   } catch (erro) {
-    console.error("Falha ao regerar recarga operacional pos-decisao:", erro);
+    return {
+      executada: true,
+      sucesso: false,
+      aptoParaUsoLocal: false,
+      totalPendenciasRevisao: null,
+      mensagem: "A memória de rateio foi salva, mas a recarga operacional falhou. Refaça a recarga dos PADs para atualizar o plano.",
+    };
   }
 }
 
@@ -286,7 +309,7 @@ async function salvarAreaRevisaoPlano(payload = {}, opcoes = {}) {
     ? "PENDENTE_REVISAO"
     : "AREA_ALTERADA";
 
-  await regerarRecargaOperacional(opcoes);
+  const recargaOperacional = await regerarRecargaOperacional(opcoes);
 
   logsOperacionaisService.registrarLogOperacional({
     modulo: "profor-2022",
@@ -306,7 +329,13 @@ async function salvarAreaRevisaoPlano(payload = {}, opcoes = {}) {
     // Falha de auditoria nao pode bloquear a operacao.
   });
 
-  return { linhaFilhaAtualizada, statusGrupo };
+  return {
+    linhaFilhaAtualizada,
+    statusGrupo,
+    persistido: true,
+    recargaOperacional,
+    avisos: recargaOperacional.mensagem ? [recargaOperacional.mensagem] : [],
+  };
 }
 
 async function salvarRateioRevisaoPlano(payload = {}, opcoes = {}) {
@@ -331,7 +360,7 @@ async function salvarRateioRevisaoPlano(payload = {}, opcoes = {}) {
     ? "PENDENTE_REVISAO"
     : "RATEIO_ALTERADO";
 
-  await regerarRecargaOperacional(opcoes);
+  const recargaOperacional = await regerarRecargaOperacional(opcoes);
 
   logsOperacionaisService.registrarLogOperacional({
     modulo: "profor-2022",
@@ -350,7 +379,13 @@ async function salvarRateioRevisaoPlano(payload = {}, opcoes = {}) {
     // Falha de auditoria nao pode bloquear a operacao.
   });
 
-  return { linhasFilhasAtualizadas, statusGrupo };
+  return {
+    linhasFilhasAtualizadas,
+    statusGrupo,
+    persistido: true,
+    recargaOperacional,
+    avisos: recargaOperacional.mensagem ? [recargaOperacional.mensagem] : [],
+  };
 }
 
 module.exports = {

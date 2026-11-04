@@ -116,14 +116,17 @@ test("salvarExecucaoFaf2021 atualiza valor e observacao validos", async () => {
   assert.deepEqual(parametrosUpdate, ["faf2021_idx_10", 3, 100.25, 300.75, 100.25, true, "Nova observacao"]);
 });
 
-test("salvarExecucaoFaf2021 rejeita senha invalida", async () => {
+test("salvarExecucaoFaf2021 nao exige senha de edicao", async () => {
+  instalarTransacaoMock();
+
   const resultado = await service.salvarExecucaoFaf2021({
-    password: "senha-invalida",
-    itemId: "faf2021_idx_10"
+    itemId: "faf2021_idx_10",
+    uf: "AC",
+    objeto: "Equipamento de ouvidoria",
+    valorExecutado: 10
   });
 
-  assert.equal(resultado.success, false);
-  assert.match(resultado.message, /senha inválida/i);
+  assert.equal(resultado.success, true);
 });
 
 test("salvarExecucaoFaf2021 rejeita item inexistente", async () => {

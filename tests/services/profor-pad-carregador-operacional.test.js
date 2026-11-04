@@ -209,6 +209,32 @@ test("rateio memorizado e aplicado", async () => {
   assert.equal(resultado.planoAplicacaoReconstruido[0].area, "OUVIDORIA");
 });
 
+test("area nao informada na memoria exige revisao mesmo quando a recarga tecnica conclui", async () => {
+  const resultado = await executar({
+    rateios: rateiosMemoria([{ area: "NAO INFORMADO", natureza: "CUSTEIO", percentual_valor: 100, percentual_quantidade: 100 }]),
+  });
+  assert.equal(resultado.sucesso, true);
+  assert.equal(resultado.totalImpedimentos, 0);
+  assert.equal(resultado.totalPendenciasRevisao, 1);
+  assert.equal(resultado.pendenciasRevisao[0].tipo, "area_nao_classificada");
+  assert.equal(resultado.pendenciasRevisao[0].chaveItem, "900001::item-pad-conhecido");
+  assert.equal(resultado.pendenciasRevisaoResumo[0].totalItens, 1);
+  assert.equal(resultado.aptoParaUsoLocal, false);
+  assert.equal(resultado.planoAplicacaoReconstruido[0].area, "NAO INFORMADO");
+});
+
+test("saldo residual tecnico nao exige classificacao finalistica", async () => {
+  const resultado = await executar({
+    gerarLinhasItem: () => ({
+      linhas: [{ numero: "900001", area: "NAO INFORMADO", saldoResidualTecnico: true }],
+      alertasItem: [],
+      impedimentosItem: [],
+    }),
+  });
+  assert.equal(resultado.totalPendenciasRevisao, 0);
+  assert.equal(resultado.aptoParaUsoLocal, true);
+});
+
 test("distribuicao igual provisoria vira pendencia de revisao (nao impedimento tecnico)", async () => {
   let geradorChamado = false;
   const resultado = await executar({

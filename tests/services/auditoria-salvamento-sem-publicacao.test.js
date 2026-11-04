@@ -41,16 +41,20 @@ const rotasOrcamentoPublicadas = [
     service: "salvarOrcamento2026"
   },
   {
+    rota: "/api/orcamento-2026/frentes/salvar",
+    service: "salvarValorFrenteOrcamento2026"
+  }
+];
+
+// Remanejamento removido: divisão e alocação respondem 410 Gone e nao persistem nem publicam.
+const rotasRemanejamentoRemovidas = [
+  {
     rota: "/api/orcamento-2026/processos-vinculados/criar",
     service: "criarProcessoVinculadoOrcamento2026"
   },
   {
     rota: "/api/orcamento-2026/saldos/alocar",
     service: "alocarSaldoOrcamento2026"
-  },
-  {
-    rota: "/api/orcamento-2026/frentes/salvar",
-    service: "salvarValorFrenteOrcamento2026"
   }
 ];
 
@@ -100,6 +104,31 @@ for (const { rota, service } of rotasOrcamentoPublicadas) {
       handler,
       /enviarJson\s*\(\s*res\s*,\s*resultadoPublicado\.success\s*\?\s*200\s*:\s*400\s*,\s*resultadoPublicado\s*\)/,
       `O handler ${rota} deve responder com o resultado publicado`
+    );
+  });
+}
+
+for (const { rota, service } of rotasRemanejamentoRemovidas) {
+  test(`POST ${rota} responde 410 Gone sem persistir via service`, () => {
+    const handler = extrairHandler(serverCode, rota);
+    assert.match(
+      handler,
+      /enviarJson\s*\(\s*res\s*,\s*410\b/,
+      `O handler ${rota} deve responder 410 Gone`
+    );
+    assert.doesNotMatch(
+      handler,
+      new RegExp(`${service}\\s*\\(`),
+      `O handler ${rota} nao deve persistir via ${service}`
+    );
+  });
+
+  test(`POST ${rota} nao publica dados estaticos`, () => {
+    const handler = extrairHandler(serverCode, rota);
+    assert.doesNotMatch(
+      handler,
+      /publicarAposSalvamento|publicarDadosEstaticos/,
+      `O handler ${rota} nao deve disparar publicacao estatica`
     );
   });
 }

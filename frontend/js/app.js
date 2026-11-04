@@ -643,10 +643,13 @@ function renderStatusBadge(status, options = {}) {
             partes.push(`origem: ${escapeHtml(status.origemDados || 'planilha')}`);
 
             if (diagnostico) {
-                partes.push(`carteira: ${Number(diagnostico.totalCarteira ?? 0)}`);
-                partes.push(`DETRU: ${Number(diagnostico.totalComDetru ?? 0)}`);
-                partes.push(`plano: ${Number(diagnostico.totalComPlano ?? 0)}`);
-                partes.push(`rendimentos: ${Number(diagnostico.totalComRendimentos ?? 0)}`);
+                const reconstrucaoPad = diagnostico.reconstrucaoPad || {};
+                const carteira = diagnostico.totalCarteira ?? diagnostico.totalConvenios;
+                if (carteira != null) partes.push(`carteira: ${Number(carteira)}`);
+                if (diagnostico.totalComDetru != null) partes.push(`DETRU: ${Number(diagnostico.totalComDetru)}`);
+                const plano = diagnostico.totalComPlano ?? reconstrucaoPad.totalConvenios;
+                if (plano != null) partes.push(`plano: ${Number(plano)}`);
+                if (diagnostico.totalComRendimentos != null) partes.push(`rendimentos: ${Number(diagnostico.totalComRendimentos)}`);
             } else {
                 partes.push('diagnóstico indisponível');
             }
@@ -975,6 +978,33 @@ function renderStatusBadge(status, options = {}) {
             }
         }
 
+        function resumirFalhaRendimentosProfor2022(payload) {
+            const base = payload?.message || 'Atualização de rendimentos com falhas.';
+            const resultado = payload?.resultado || {};
+            const falhas = Array.isArray(resultado.falhas) ? resultado.falhas : [];
+            const totalFalhasNumero = resultado.totalFalhas != null ? Number(resultado.totalFalhas) : null;
+            const total = Number.isFinite(totalFalhasNumero) ? totalFalhasNumero : (falhas.length || 0);
+            let causaRaw = '';
+            if (falhas.length) {
+                const primeira = falhas[0];
+                causaRaw = typeof primeira === 'string' ? primeira : (primeira?.erro || primeira?.message || '');
+            } else if (resultado.erro) {
+                causaRaw = String(resultado.erro);
+            } else if (payload?.erro) {
+                causaRaw = String(payload.erro);
+            }
+            const primeiraLinha = String(causaRaw || '').split(/\r?\n/)[0].trim();
+            let causaAmigavel = primeiraLinha;
+            if (/browserType\.launch|Executable does not exist|Executable doesn't exist|chrome\.exe|runtime\\chrome/i.test(primeiraLinha)) {
+                causaAmigavel = 'O navegador da automação não está disponível';
+            }
+            causaAmigavel = String(causaAmigavel || '').replace(/[A-Za-z]:\\[^\s"']+/g, '').trim();
+            const partes = [String(base || '').trim()];
+            if (total > 0) partes.push(`${total} convênio(s) com falha`);
+            if (causaAmigavel) partes.push(causaAmigavel);
+            return partes.filter(Boolean).join(': ');
+        }
+
         async function atualizarRendimentosTransferegovProfor2022UI() {
             if (estaEmModoPublicacaoEstatica()) {
                 alert(MENSAGEM_MODO_PUBLICACAO);
@@ -997,7 +1027,16 @@ function renderStatusBadge(status, options = {}) {
                 });
 
                 if (!payload.success) {
-                    throw new Error(payload.message || 'Não foi possível atualizar rendimentos Transferegov.');
+                    const mensagemResumida = resumirFalhaRendimentosProfor2022(payload);
+                    mostrarMensagemConsolidadoProfor2022('danger', mensagemResumida);
+                    try { await carregarStatusAtualizacaoConsolidadaProfor2022(); } catch {}
+                    try { await carregarStatusUltimaAtualizacaoDetruProfor2022(); } catch {}
+                    if (typeof carregarRotuloUltimaAtualizacaoOperacional === 'function') {
+                        try { await carregarRotuloUltimaAtualizacaoOperacional(); } catch {}
+                    }
+                    try { await carregarDiagnosticoAtualizacoesProfor2022(); }
+                    catch (e) { console.warn('Falha ao recarregar diagnostico apos Transferegov:', e); }
+                    return { sucesso: false, mensagem: mensagemResumida };
                 }
 
                 mostrarMensagemConsolidadoProfor2022('success', payload.message || 'Atualização de rendimentos Transferegov concluída.');
@@ -1015,10 +1054,18 @@ function renderStatusBadge(status, options = {}) {
                     mensagem: payload.message || 'Atualização de rendimentos Transferegov concluída.'
                 };
             } catch (err) {
-                mostrarMensagemConsolidadoProfor2022('danger', err.message || 'Erro ao atualizar rendimentos Transferegov.');
+                const mensagemErroRede = err.message || 'Erro ao atualizar rendimentos Transferegov.';
+                mostrarMensagemConsolidadoProfor2022('danger', mensagemErroRede);
+                try { await carregarStatusAtualizacaoConsolidadaProfor2022(); } catch {}
+                try { await carregarStatusUltimaAtualizacaoDetruProfor2022(); } catch {}
+                if (typeof carregarRotuloUltimaAtualizacaoOperacional === 'function') {
+                    try { await carregarRotuloUltimaAtualizacaoOperacional(); } catch {}
+                }
+                try { await carregarDiagnosticoAtualizacoesProfor2022(); }
+                catch (e) { console.warn('Falha ao recarregar diagnostico apos Transferegov:', e); }
                 return {
                     sucesso: false,
-                    mensagem: err.message || 'Erro ao atualizar rendimentos Transferegov.'
+                    mensagem: mensagemErroRede
                 };
             } finally {
                 if (botao) botao.disabled = false;
@@ -4372,6 +4419,40 @@ async function carregarLogoParaPDF() {
             feedback.innerHTML = `<div class="alert alert-${classe} small mb-0">${escapeHtml(mensagem)}</div>`;
         }
 
+        function mostrarResultadoSalvamentoRevisaoPad(resultado, mensagemSucesso) {
+            const avisos = Array.isArray(resultado?.avisos) ? resultado.avisos.filter(Boolean) : [];
+            const recarga = resultado?.recargaOperacional;
+            const recargaFalhou = recarga && recarga.sucesso === false;
+            const mensagemRecarga = recargaFalhou
+                ? (avisos.length ? avisos : (recarga.mensagem ? [recarga.mensagem] : ['Recarga operacional falhou.']))
+                : avisos;
+            if (recargaFalhou || mensagemRecarga.length) {
+                const mensagemFinal = [mensagemSucesso, ...mensagemRecarga].filter(Boolean).join(' ');
+                mostrarFeedbackRevisaoPad('aviso', mensagemFinal);
+                return;
+            }
+            mostrarFeedbackRevisaoPad('sucesso', mensagemSucesso);
+        }
+
+        async function recarregarResumoRevisaoPadAposSalvamento(resultado) {
+            if (!resultado?.persistido) return;
+            const recarga = resultado?.recargaOperacional;
+            if (recarga && recarga.sucesso === false) return;
+            try {
+                const { resposta, payload } = await fetchJsonApiOnasp('/api/profor-2022/pad/revisoes-plano');
+                if (!resposta?.ok || !payload?.success) {
+                    throw new Error(payload?.message || 'Resumo indisponível.');
+                }
+                const novosDados = payload.payload ?? payload.data ?? null;
+                if (!novosDados) throw new Error('Resumo indisponível.');
+                revisoesPlanoPadEstado.dados = novosDados;
+            } catch (error) {
+                console.warn('Falha ao recarregar resumo de revisões PAD após salvamento:', error);
+                if (!Array.isArray(resultado.avisos)) resultado.avisos = [];
+                resultado.avisos.push(`Dados salvos, mas o resumo não foi atualizado.${error?.message ? ` ${error.message}` : ''}`);
+            }
+        }
+
         function renderLinhaEditorRateioRevisaoPad(linha = {}) {
             return `
                 <div class="revisao-rateio-row" data-revisao-pad-editor-row>
@@ -5691,9 +5772,13 @@ async function carregarLogoParaPDF() {
         // DASHBOARD
         // ========================================================================
         function initDashboard(data) {
-            if (chartInstancia) chartInstancia.destroy();
+            if (chartInstancia) {
+                try { chartInstancia.destroy(); } catch {}
+                chartInstancia = null;
+            }
             if (tabelaInstancia) {
-                tabelaInstancia.destroy();
+                try { tabelaInstancia.destroy(); } catch {}
+                tabelaInstancia = null;
                 $('#tabelaItens').empty(); 
                 // Cabeçalho da tabela
                 $('#tabelaItens').html('<thead><tr><th class="text-center">Inst.</th><th class="text-center">UF</th><th>Objeto</th><th class="text-center">Qtd.</th><th class="text-end">Valor Unit. (R$)</th><th class="text-end">Valor Total (R$)</th><th class="text-end">Executado (R$)</th><th class="text-center">%</th></tr></thead><tbody></tbody>');
@@ -8060,15 +8145,6 @@ async function carregarLogoParaPDF() {
                                         >
                                         <div class="form-text">Pode ser maior que o valor total previsto (execução acima de 100%).</div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label" for="faf2021SenhaEdicao">Senha de confirmação</label>
-                                        <input
-                                            type="password"
-                                            class="form-control"
-                                            id="faf2021SenhaEdicao"
-                                            autocomplete="current-password"
-                                        >
-                                    </div>
                                     <div class="col-12">
                                         <label class="form-label" for="faf2021ObservacaoExecucao">Observação da execução</label>
                                         <textarea class="form-control" id="faf2021ObservacaoExecucao" rows="3" maxlength="1000" placeholder="Observação opcional">${escapeHtml(item.observacaoExecucao || '')}</textarea>
@@ -8174,14 +8250,11 @@ async function carregarLogoParaPDF() {
                 return;
             }
 
-            const password = document.getElementById('faf2021SenhaEdicao')?.value || '';
-
             try {
                 const { resposta, payload } = await fetchJsonApiOnasp('/api/faf2021/salvar', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        password,
                         itemId: item.itemId,
                         uf: item.uf,
                         objeto: item.objeto,
@@ -9507,9 +9580,8 @@ async function carregarLogoParaPDF() {
             rerenderFormalizacaoContextoAtual();
         }
 
-        function salvarAlteracoesFormalizacao(uf = '') {
-            const dados = obterDadosFormalizacaoProfor();
-            abrirModalSenhaFormalizacao(dados, uf);
+        async function salvarAlteracoesFormalizacao(uf = '') {
+            await salvarFormalizacaoProfor(uf);
         }
 
         function renderizarAcoesFormalizacao() {
@@ -9791,7 +9863,7 @@ async function carregarLogoParaPDF() {
             }
         }
 
-        function abrirModalSenhaFormalizacao(dados, ufEscopo = '') {
+        async function salvarFormalizacaoProfor(ufEscopo = '') {
             if (dadosPaginaEmModoEstatico('formalizacaoProfor')) {
                 alert(MENSAGEM_MODO_PUBLICACAO);
                 return;
@@ -9800,50 +9872,6 @@ async function carregarLogoParaPDF() {
             const totalAlteracoes = obterQuantidadeAlteracoesFormalizacao(ufEscopo);
             if (!totalAlteracoes) {
                 alert('Não há alterações para salvar.');
-                return;
-            }
-
-            const detalheEscopo = ufEscopo ? ` da UF ${escapeHtml(ufEscopo)}` : '';
-            removerModalOnasp('modalSenhaFormalizacao');
-            document.body.insertAdjacentHTML('beforeend', `
-                <div class="modal fade" id="modalSenhaFormalizacao" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Confirmar alterações</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-                            </div>
-                            <div class="modal-body">
-                                <p>Você está prestes a salvar ${totalAlteracoes} alteração(ões)${detalheEscopo} na Formalização PROFOR.</p>
-                                <label class="form-label" for="senhaFormalizacao">Senha de confirmação</label>
-                                <input type="password" class="form-control" id="senhaFormalizacao" autocomplete="current-password">
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                ${renderActionButton({
-                                    id: 'confirmarSalvarFormalizacao',
-                                    type: 'save',
-                                    label: 'Confirmar e salvar',
-                                    variant: 'primary',
-                                    backend: true
-                                })}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `);
-
-            const modalElement = document.getElementById('modalSenhaFormalizacao');
-            const modal = new window.bootstrap.Modal(modalElement);
-            modal.show();
-            document.getElementById('confirmarSalvarFormalizacao')?.addEventListener('click', async () => {
-                await salvarFormalizacaoComSenha(document.getElementById('senhaFormalizacao')?.value || '', modal, ufEscopo);
-            });
-        }
-
-        async function salvarFormalizacaoComSenha(password, modal, ufEscopo = '') {
-            if (dadosPaginaEmModoEstatico('formalizacaoProfor')) {
-                alert(MENSAGEM_MODO_PUBLICACAO);
                 return;
             }
 
@@ -9856,7 +9884,6 @@ async function carregarLogoParaPDF() {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        password,
                         changes
                     })
                 });
@@ -9873,7 +9900,6 @@ async function carregarLogoParaPDF() {
                     formalizacaoAlteracoesPendentes = {};
                     formalizacaoEditoresAbertos = new Set();
                 }
-                modal.hide();
                 await carregarDadosFormalizacaoProfor(true);
                 rerenderFormalizacaoContextoAtual();
                 alert(obterMensagemSalvamento(payload));
@@ -11694,7 +11720,6 @@ async function carregarLogoParaPDF() {
                         <td data-label="Ações" class="text-center align-middle">
                             <div class="budget-row-actions justify-content-center">
                                 ${renderizarLinksOrcamento(filho)}
-                                ${renderizarBotaoAlocarSaldoOrcamento(filho, resumoSaldoFilho)}
                                 ${renderizarBotaoEdicaoOrcamento(filho.id)}
                             </div>
                         </td>
@@ -11705,21 +11730,7 @@ async function carregarLogoParaPDF() {
             }).join('');
         }
 
-        function renderizarBotaoDividirRecursoOrcamento(item) {
-            if (orcamentoEmModoPublicacaoEstatico()) return '';
-            if (!itemPodeDividirRecursoOrcamento(item)) return '';
-
-            return renderActionButton({
-                type: 'split',
-                label: 'Dividir recurso',
-                variant: 'outline-primary',
-                backend: true,
-                title: 'Dividir recurso',
-                iconOnly: true,
-                extraClass: 'budget-split-button budget-row-action',
-                attributes: `data-orcamento-dividir-recurso="${escapeHtml(item.id)}"`
-            });
-        }
+        // Remanejamento removido: sem divisão de recurso nem alocação entre processos.
 
         function itemPodeAlocarSaldoOrcamento(item, saldoTransferivelEstimado) {
             if (!Boolean(item) || item.ativo === false || orcamentoEmModoPublicacaoEstatico()) return false;
@@ -11727,20 +11738,7 @@ async function carregarLogoParaPDF() {
             return true;
         }
 
-        function renderizarBotaoAlocarSaldoOrcamento(item, resumoSaldo) {
-            if (!itemPodeAlocarSaldoOrcamento(item, resumoSaldo?.saldoTransferivelEstimado)) return '';
-
-            return renderActionButton({
-                type: 'allocate',
-                label: 'Alocar saldo',
-                variant: 'outline-primary',
-                backend: true,
-                title: 'Alocar saldo',
-                iconOnly: true,
-                extraClass: 'budget-allocate-button budget-row-action',
-                attributes: `data-orcamento-alocar-saldo="${escapeHtml(item.id)}"`
-            });
-        }
+        // Alocar saldo removido: processos sao cadastrados direto com valor previsto.
 
         function renderizarModalAlocarSaldoOrcamento(item, todosItens, movimentacoes, saldoTransferivel, contextoRenderizacao = null) {
             const categoriaOrigem = normalizarTexto(item.categoria || item.frente || '');
@@ -11857,10 +11855,6 @@ async function carregarLogoParaPDF() {
                                             <label class="form-label" for="budgetAllocJustificativa">Justificativa <span class="text-danger">*</span></label>
                                             <textarea class="form-control" id="budgetAllocJustificativa" rows="3" maxlength="500" placeholder="Descreva o motivo da realocação de saldo" required></textarea>
                                         </div>
-                                        <div class="col-12">
-                                            <label class="form-label" for="budgetAllocPassword">Senha de confirmação <span class="text-danger">*</span></label>
-                                            <input type="password" class="form-control" id="budgetAllocPassword" autocomplete="current-password" required>
-                                        </div>
                                     </div>
                                 </form>
                             </div>
@@ -11911,7 +11905,6 @@ async function carregarLogoParaPDF() {
             const campoDestino = document.getElementById('budgetAllocDestino');
             const campoValor = document.getElementById('budgetAllocValor');
             const campoJustificativa = document.getElementById('budgetAllocJustificativa');
-            const campoPassword = document.getElementById('budgetAllocPassword');
             const botaoConfirmar = document.getElementById('btnConfirmarAlocacaoSaldoOrcamento');
 
             modal.show();
@@ -11921,7 +11914,6 @@ async function carregarLogoParaPDF() {
             campoDestino?.addEventListener('change', () => limparValidacao(campoDestino));
             campoValor?.addEventListener('input', () => limparValidacao(campoValor));
             campoJustificativa?.addEventListener('input', () => limparValidacao(campoJustificativa));
-            campoPassword?.addEventListener('input', () => limparValidacao(campoPassword));
 
             botaoConfirmar?.addEventListener('click', async () => {
                 if (orcamentoAlocacaoEmAndamento) return;
@@ -11929,7 +11921,6 @@ async function carregarLogoParaPDF() {
                 const destinoId = String(campoDestino?.value || '').trim();
                 const valor = parseNumeroMonetarioFrontend(campoValor?.value || '');
                 const justificativa = String(campoJustificativa?.value || '').trim();
-                const password = String(campoPassword?.value || '').trim();
 
                 if (!destinoId) {
                     campoDestino?.setCustomValidity('Selecione o processo de destino.');
@@ -11955,21 +11946,15 @@ async function carregarLogoParaPDF() {
                     return;
                 }
 
-                if (!password) {
-                    campoPassword?.setCustomValidity('Informe a senha de confirmação.');
-                    campoPassword?.reportValidity();
-                    return;
-                }
-
                 orcamentoAlocacaoEmAndamento = true;
                 botaoConfirmar.disabled = true;
                 botaoConfirmar.setAttribute('aria-disabled', 'true');
 
                 try {
-                    const { resposta, payload } = await fetchJsonApiOnasp('/api/orcamento-2026/saldos/alocar', {
+                    const { resposta, payload } = await fetchJsonApiOnasp('/api/remanejamento-removido', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ password, origemId: String(item.id), destinoId, valor, justificativa })
+                        body: JSON.stringify({ origemId: String(item.id), destinoId, valor, justificativa })
                     });
 
                     if (!resposta.ok || !payload.success) {
@@ -12077,10 +12062,6 @@ async function carregarLogoParaPDF() {
                                             <label class="form-label" for="budgetSplitObservacao">Observação</label>
                                             <textarea class="form-control" id="budgetSplitObservacao" rows="3" maxlength="1000" placeholder="Observação opcional"></textarea>
                                         </div>
-                                        <div class="col-12">
-                                            <label class="form-label" for="budgetSplitPassword">Senha de confirmação</label>
-                                            <input type="password" class="form-control" id="budgetSplitPassword" autocomplete="current-password" required>
-                                        </div>
                                     </div>
                                 </form>
                             </div>
@@ -12127,7 +12108,6 @@ async function carregarLogoParaPDF() {
             const campoDescricao = document.getElementById('budgetSplitDescricao');
             const campoValor = document.getElementById('budgetSplitValorAlocado');
             const campoStatus = document.getElementById('budgetSplitStatus');
-            const campoPassword = document.getElementById('budgetSplitPassword');
             const campoProcessoSei = document.getElementById('budgetSplitProcessoSei');
             const campoLinkProcessoSei = document.getElementById('budgetSplitLinkProcessoSei');
             const campoDataProcessoSei = document.getElementById('budgetSplitDataProcessoSei');
@@ -12143,7 +12123,6 @@ async function carregarLogoParaPDF() {
 
             campoValor?.addEventListener('input', () => limparValidacao(campoValor));
             campoDescricao?.addEventListener('input', () => limparValidacao(campoDescricao));
-            campoPassword?.addEventListener('input', () => limparValidacao(campoPassword));
 
             botaoSalvar?.addEventListener('click', async () => {
                 if (orcamentoDivisaoRecursoEmAndamento) return;
@@ -12177,13 +12156,11 @@ async function carregarLogoParaPDF() {
                 botaoSalvar.setAttribute('aria-disabled', 'true');
 
                 try {
-                    // A divisão cria processo vinculado sem compor novamente o total global do orçamento.
-                    // O backend valida saldo e impede duplicidade orçamentária; o front-end apenas antecipa erros de preenchimento.
-                    const { resposta, payload } = await fetchJsonApiOnasp('/api/orcamento-2026/processos-vinculados/criar', {
+                    // Remanejamento removido: divisão desabilitada.
+                    const { resposta, payload } = await fetchJsonApiOnasp('/api/remanejamento-removido', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            password: String(campoPassword?.value || '').trim(),
                             processoPaiId: String(item.id),
                             descricao,
                             valorAlocado,
@@ -12453,8 +12430,6 @@ async function carregarLogoParaPDF() {
                         <td data-label="Ações" class="text-center align-middle">
                             <div class="budget-row-actions justify-content-center">
                                 ${renderizarLinksOrcamento(item)}
-                                ${renderizarBotaoDividirRecursoOrcamento(item)}
-                                ${renderizarBotaoAlocarSaldoOrcamento(item, resumoSaldoItem)}
                                 ${renderizarBotaoEdicaoOrcamento(item.id)}
                             </div>
                         </td>                    </tr>                    ${renderizarPainelEdicaoOrcamento(item, 10)}
@@ -12531,7 +12506,7 @@ async function carregarLogoParaPDF() {
                 }
 
                 if (alvo.matches('[data-orcamento-salvar-linha]')) {
-                    abrirModalSenhaOrcamento(alvo.dataset.orcamentoSalvarLinha);
+                    salvarOrcamento2026(alvo.dataset.orcamentoSalvarLinha);
                     return;
                 }
 
@@ -12564,16 +12539,9 @@ async function carregarLogoParaPDF() {
 
                 if (alvo.matches('[data-orcamento-excluir-item]')) {
                     const itemIdExcluir = String(alvo.dataset.orcamentoExcluirItem);
-                    if (!window.confirm('Excluir este item? Ele será inativado e deixará de aparecer na tabela após a confirmação com senha.')) return;
+                    if (!window.confirm('Excluir este item? Ele será inativado e deixará de aparecer na tabela após o salvamento.')) return;
                     orcamentoProcessosInativos.add(itemIdExcluir);
-                    abrirModalSenhaOrcamento(itemIdExcluir);
-                    // Se o modal de senha for fechado sem salvar, desfaz a marcação de exclusão.
-                    document.getElementById('modalSenhaOrcamento')?.addEventListener('hidden.bs.modal', () => {
-                        if (orcamentoProcessosInativos.has(itemIdExcluir)) {
-                            orcamentoProcessosInativos.delete(itemIdExcluir);
-                            renderOrcamentoView();
-                        }
-                    }, { once: true });
+                    salvarOrcamento2026(itemIdExcluir);
                     return;
                 }
 
@@ -12584,7 +12552,7 @@ async function carregarLogoParaPDF() {
                 }
 
                 if (alvo.matches('[data-orcamento-salvar-novo]')) {
-                    abrirModalSenhaOrcamento(alvo.dataset.orcamentoSalvarNovo);
+                    salvarOrcamento2026(alvo.dataset.orcamentoSalvarNovo);
                 }
             });
 
@@ -12835,8 +12803,6 @@ async function carregarLogoParaPDF() {
                                 </div>
                                 <label class="form-label" for="valorDisponivelFrenteOrcamento">Valor disponível da frente</label>
                                 <input type="text" class="form-control" id="valorDisponivelFrenteOrcamento" inputmode="decimal" value="${escapeHtml(formatarValorMonetarioInput(resumoFrente.valorDisponivel))}">
-                                <label class="form-label mt-3" for="senhaValorFrenteOrcamento">Senha de confirmação</label>
-                                <input type="password" class="form-control" id="senhaValorFrenteOrcamento" autocomplete="current-password">
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
@@ -12858,13 +12824,12 @@ async function carregarLogoParaPDF() {
             modal.show();
             document.getElementById('confirmarSalvarValorFrenteOrcamento')?.addEventListener('click', async () => {
                 const valorDisponivel = parseNumeroMonetarioFrontend(document.getElementById('valorDisponivelFrenteOrcamento')?.value || '');
-                const password = document.getElementById('senhaValorFrenteOrcamento')?.value || '';
 
                 try {
                     const { resposta, payload } = await fetchJsonApiOnasp('/api/orcamento-2026/frentes/salvar', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ password, frente, valorDisponivel })
+                        body: JSON.stringify({ frente, valorDisponivel })
                     });
 
                     if (!resposta.ok || !payload.success) {
@@ -12882,7 +12847,7 @@ async function carregarLogoParaPDF() {
             });
         }
 
-        function abrirModalSenhaOrcamento(escopoId = null) {
+        async function salvarOrcamento2026(escopoId = null) {
             if (orcamentoEmModoPublicacaoEstatico()) {
                 alert(MENSAGEM_MODO_PUBLICACAO);
                 return;
@@ -12894,49 +12859,6 @@ async function carregarLogoParaPDF() {
                 return;
             }
 
-            removerModalOnasp('modalSenhaOrcamento');
-            document.body.insertAdjacentHTML('beforeend', `
-                <div class="modal fade" id="modalSenhaOrcamento" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Confirmar alterações</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-                            </div>
-                            <div class="modal-body">
-                                <p>Você está prestes a salvar ${totalAlteracoes} alteração(ões) no Orçamento 2026.</p>
-                                <label class="form-label" for="senhaOrcamento">Senha de confirmação</label>
-                                <input type="password" class="form-control" id="senhaOrcamento" autocomplete="current-password">
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                ${renderActionButton({
-                                    id: 'confirmarSalvarOrcamento',
-                                    type: 'save',
-                                    label: 'Confirmar e salvar',
-                                    variant: 'primary',
-                                    backend: true
-                                })}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `);
-
-            const modalElement = document.getElementById('modalSenhaOrcamento');
-            const modal = new window.bootstrap.Modal(modalElement);
-            modal.show();
-            document.getElementById('confirmarSalvarOrcamento')?.addEventListener('click', async () => {
-                await salvarOrcamentoComSenha(document.getElementById('senhaOrcamento')?.value || '', modal, escopoId);
-            });
-        }
-
-        async function salvarOrcamentoComSenha(password, modal, escopoId = null) {
-            if (orcamentoEmModoPublicacaoEstatico()) {
-                alert(MENSAGEM_MODO_PUBLICACAO);
-                return;
-            }
-
             try {
                 const idEscopo = escopoId ? String(escopoId) : null;
                 const processosNovosParaSalvar = idEscopo?.startsWith('novo-')
@@ -12944,6 +12866,7 @@ async function carregarLogoParaPDF() {
                     : orcamentoNovosProcessos;
                 const novos = processosNovosParaSalvar.map((item) => ({
                     descricao: item.descricao,
+                    valor_previsto: item.valor_previsto ?? item.valorPrevisto,
                     processo_sei: item.processo_sei,
                     valor_estimado_pesquisa_preco: item.valor_estimado_pesquisa_preco,
                     processo_autuado: item.processo_autuado,
@@ -12964,7 +12887,6 @@ async function carregarLogoParaPDF() {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        password,
                         changes,
                         novos,
                         inativos
@@ -12987,7 +12909,6 @@ async function carregarLogoParaPDF() {
                     orcamentoNovosProcessos = [];
                     orcamentoProcessosInativos = new Set();
                 }
-                modal.hide();
                 await carregarDadosOrcamento(true);
                 await carregarMovimentacoesOrcamento2026();
                 renderOrcamentoView();
@@ -14825,15 +14746,11 @@ async function carregarLogoParaPDF() {
         }
 
         async function reverterHistoricoParametrosMinimos(historicoId) {
-            const senha = window.prompt('Digite a senha para reverter esta alteração:');
-            if (!senha) return;
-
             try {
                 const { resposta, payload } = await fetchJsonApiOnasp('/api/parametros-minimos/historico/reverter', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        password: senha,
                         historicoId
                     })
                 });
@@ -16315,6 +16232,7 @@ async function carregarLogoParaPDF() {
                 <tr>
                     <td><input type="text" class="form-control form-control-sm budget-new-control" data-orcamento-novo-id="${escapeHtml(item.tempId)}" data-orcamento-novo-campo="descricao" value="${escapeHtml(item.descricao || '')}" placeholder="Descrição"></td>
                     <td><input type="text" class="form-control form-control-sm budget-new-control" data-orcamento-novo-id="${escapeHtml(item.tempId)}" data-orcamento-novo-campo="processo_sei" value="${escapeHtml(item.processo_sei || '')}" placeholder="Processo SEI"></td>
+                    <td class="text-end"><input type="number" min="0" step="0.01" class="form-control form-control-sm budget-new-control" data-orcamento-novo-id="${escapeHtml(item.tempId)}" data-orcamento-novo-campo="valor_previsto" value="${escapeHtml(item.valor_previsto ?? item.valorPrevisto ?? '')}" placeholder="Valor previsto" required></td>
                     <td class="text-end"><input type="number" min="0" step="0.01" class="form-control form-control-sm budget-new-control" data-orcamento-novo-id="${escapeHtml(item.tempId)}" data-orcamento-novo-campo="valor_estimado_pesquisa_preco" value="${escapeHtml(item.valor_estimado_pesquisa_preco ?? '')}"></td>
                     <td>
                         <select class="form-select form-select-sm budget-new-control" data-orcamento-novo-id="${escapeHtml(item.tempId)}" data-orcamento-novo-campo="processo_autuado">
@@ -16364,7 +16282,7 @@ async function carregarLogoParaPDF() {
             }
         }
 
-        function abrirModalSenhaParametrosMinimos(dados) {
+        async function salvarParametrosMinimos(dados) {
             if (dadosPaginaEmModoEstatico('parametrosMinimos')) {
                 alert(MENSAGEM_MODO_PUBLICACAO);
                 return;
@@ -16376,81 +16294,11 @@ async function carregarLogoParaPDF() {
                 return;
             }
 
-            removerModalParametrosMinimos('modalSenhaParametrosMinimos');
-            document.body.insertAdjacentHTML('beforeend', `
-                <div class="modal fade" id="modalSenhaParametrosMinimos" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Confirmar alterações</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-                            </div>
-                            <div class="modal-body">
-                                <p>Você está prestes a salvar ${alteracoes.length} alteração(ões):</p>
-                                <ul class="diagnostico-change-list">
-                                    ${alteracoes.map((item) => `
-                                        <li><strong>${escapeHtml(item.registro)}</strong> — ${escapeHtml(item.label)}: ${escapeHtml(item.anterior)} → ${escapeHtml(item.novo)}</li>
-                                    `).join('')}
-                                </ul>
-                                <label class="form-label" for="senhaParametrosMinimos">Senha de confirmação</label>
-                                <input type="password" class="form-control" id="senhaParametrosMinimos" autocomplete="current-password" aria-describedby="senhaParametrosMinimosAjuda senhaParametrosMinimosErro" required>
-                                <small id="senhaParametrosMinimosAjuda" class="form-text">A senha protege alterações operacionais e não será armazenada pela interface.</small>
-                                <div id="senhaParametrosMinimosErro" class="invalid-feedback" role="alert"></div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                                ${renderActionButton({
-                                    id: 'confirmarSalvarParametrosMinimos',
-                                    type: 'save',
-                                    label: 'Confirmar e salvar',
-                                    variant: 'primary',
-                                    backend: true
-                                })}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `);
-
-            const modalElement = document.getElementById('modalSenhaParametrosMinimos');
-            const modal = new window.bootstrap.Modal(modalElement);
-            modal.show();
-
-            const confirmarSalvamento = async () => {
-                const senha = document.getElementById('senhaParametrosMinimos')?.value || '';
-                const campoSenha = document.getElementById('senhaParametrosMinimos');
-                const erroSenha = document.getElementById('senhaParametrosMinimosErro');
-                if (!senha) {
-                    campoSenha?.classList.add('is-invalid');
-                    if (erroSenha) erroSenha.textContent = 'Informe a senha de confirmação para salvar.';
-                    campoSenha?.focus();
-                    return;
-                }
-                campoSenha?.classList.remove('is-invalid');
-                if (erroSenha) erroSenha.textContent = '';
-                await salvarParametrosMinimosComSenha(senha, modal);
-            };
-
-            document.getElementById('confirmarSalvarParametrosMinimos')?.addEventListener('click', confirmarSalvamento);
-            document.getElementById('senhaParametrosMinimos')?.addEventListener('keydown', (event) => {
-                if (event.key !== 'Enter') return;
-                event.preventDefault();
-                confirmarSalvamento();
-            });
-        }
-
-        async function salvarParametrosMinimosComSenha(password, modal) {
-            if (dadosPaginaEmModoEstatico('parametrosMinimos')) {
-                alert(MENSAGEM_MODO_PUBLICACAO);
-                return;
-            }
-
             try {
                 const { resposta: response, payload: result } = await fetchJsonApiOnasp('/api/parametros-minimos/salvar', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        password,
                         changes: parametrosMinimosAlteracoesPendentes
                     })
                 });
@@ -16463,7 +16311,6 @@ async function carregarLogoParaPDF() {
                 parametrosMinimosAlteracoesPendentes = {};
                 parametrosMinimosModoEdicao = false;
                 parametrosMinimosEditorAtivo = null;
-                modal.hide();
                 await carregarDadosDiagnosticoOuvidorias(true);
                 renderDiagnosticoOuvidoriasView();
                 alert(obterMensagemSalvamento(result));
@@ -16576,7 +16423,7 @@ async function carregarLogoParaPDF() {
             });
 
             document.getElementById('btnSalvarParametrosMinimos')?.addEventListener('click', () => {
-                abrirModalSenhaParametrosMinimos(dados);
+                salvarParametrosMinimos(dados);
             });
 
             document.getElementById('btnExportarParametrosMinimos')?.addEventListener('click', () => {
@@ -16609,7 +16456,7 @@ async function carregarLogoParaPDF() {
             });
 
             document.querySelectorAll('[data-parametros-salvar-item]').forEach((botao) => {
-                botao.addEventListener('click', () => abrirModalSenhaParametrosMinimos(dados));
+                botao.addEventListener('click', () => salvarParametrosMinimos(dados));
             });
 
             document.querySelectorAll('[data-parametros-opcao-registro]').forEach((botao) => {
@@ -18156,7 +18003,12 @@ ${linhas.map((linha, index) => `    ${linha}${index < linhas.length - 1 ? '<br>'
         }
 
         function renderChart(dadosPorUF) {
-            const ctx = document.getElementById('chartExecucaoUF').getContext('2d');
+            const canvas = typeof document !== 'undefined' && document.getElementById
+                ? document.getElementById('chartExecucaoUF')
+                : null;
+            if (!canvas) return;
+            const ctx = typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
+            if (!ctx) return;
             const labels = dadosPorUF.map(d => d.uf);
             const dataValues = dadosPorUF.map(d => d.percentual);
             const baseColors = gerarCoresVariadas(dadosPorUF.length);
@@ -18165,15 +18017,32 @@ ${linhas.map((linha, index) => `    ${linha}${index < linhas.length - 1 ? '<br>'
             const maxPercentual = Math.max(100, ...dataValues);
             const maxEscala = Math.ceil(maxPercentual / 10) * 10;
 
-            if (chartInstancia) {
-                chartInstancia.$dadosPorUF = dadosPorUF;
-                chartInstancia.data.labels = labels;
-                chartInstancia.data.datasets[0].data = dataValues;
-                chartInstancia.data.datasets[0].backgroundColor = bgColors;
-                chartInstancia.data.datasets[0].borderColor = borderColors;
-                chartInstancia.options.scales.x.max = maxEscala;
-                chartInstancia.update();
+            let instanciaAtual = chartInstancia;
+            if (typeof Chart !== 'undefined' && Chart && typeof Chart.getChart === 'function') {
+                instanciaAtual = Chart.getChart(canvas) || null;
+            }
+            if (instanciaAtual && instanciaAtual.ctx && instanciaAtual.canvas === canvas) {
+                instanciaAtual.$dadosPorUF = dadosPorUF;
+                instanciaAtual.data.labels = labels;
+                instanciaAtual.data.datasets[0].data = dataValues;
+                instanciaAtual.data.datasets[0].backgroundColor = bgColors;
+                instanciaAtual.data.datasets[0].borderColor = borderColors;
+                instanciaAtual.options.scales.x.max = maxEscala;
+                chartInstancia = instanciaAtual;
+                instanciaAtual.update();
                 return;
+            }
+
+            if (chartInstancia) {
+                try {
+                    if (typeof chartInstancia.destroy === 'function') chartInstancia.destroy();
+                } catch {}
+                chartInstancia = null;
+            }
+            if (instanciaAtual && instanciaAtual !== chartInstancia) {
+                try {
+                    if (typeof instanciaAtual.destroy === 'function') instanciaAtual.destroy();
+                } catch {}
             }
 
             chartInstancia = new Chart(ctx, {

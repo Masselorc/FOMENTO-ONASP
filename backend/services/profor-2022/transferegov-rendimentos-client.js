@@ -542,6 +542,27 @@ function montarFalhaConsulta(numeroConvenio, consultadoEm, etapa, erro, payload 
   };
 }
 
+async function iniciarNavegadorRendimentos(chromium, opcoes = {}) {
+  const headless = opcoes.headless !== false;
+  try {
+    return { browser: await chromium.launch({ headless }), canal: "chromium" };
+  } catch (erro) {
+    if (!/Executable doesn't exist/i.test(erro?.message || "")) throw erro;
+
+    // Usa uma sessão temporária do Chrome instalado quando o runtime do
+    // Playwright não foi preparado; não reutiliza o perfil do usuário.
+    try {
+      return { browser: await chromium.launch({ headless, channel: "chrome" }), canal: "chrome" };
+    } catch (erroChrome) {
+      throw new Error(
+        "Chromium do Playwright ausente e Chrome instalado indisponível. " +
+        "Prepare o navegador do projeto com npm run validar:setup. " +
+        `Detalhe: ${erroChrome?.message || erroChrome}`
+      );
+    }
+  }
+}
+
 async function consultarSaldoRendimentosConvenioComNavegador(numero, opcoes, diagnosticoFetch) {
   let chromium;
   try {
@@ -558,8 +579,9 @@ async function consultarSaldoRendimentosConvenioComNavegador(numero, opcoes, dia
 
   const baseUrl = opcoes.baseUrl || BASE_TRANSFEREGOV_PUBLICO;
   const etapas = [];
-  const browser = await chromium.launch({ headless: opcoes.headless !== false });
-  const page = await browser.newPage();
+  let browser = null;
+  let page = null;
+  let canalNavegador = null;
 
   function registrarEtapa(etapa, html) {
     etapas.push({
@@ -571,6 +593,11 @@ async function consultarSaldoRendimentosConvenioComNavegador(numero, opcoes, dia
   }
 
   try {
+    const navegador = await iniciarNavegadorRendimentos(chromium, opcoes);
+    browser = navegador.browser;
+    canalNavegador = navegador.canal;
+    page = await browser.newPage();
+
     await page.goto(resolverUrlTransferegov(CAMINHO_PRINCIPAL_GUEST, baseUrl), {
       waitUntil: "networkidle",
       timeout: opcoes.timeoutMs ?? 30000,
@@ -636,6 +663,7 @@ async function consultarSaldoRendimentosConvenioComNavegador(numero, opcoes, dia
     if (!extracaoId.idConvenio) {
       return montarFalhaConsulta(numero, opcoes.consultadoEm, "extrair_id_convenio", extracaoId.erro, {
         fluxo: "playwright-publico",
+        canalNavegador,
         etapas,
         diagnosticoFetch,
       });
@@ -673,6 +701,7 @@ async function consultarSaldoRendimentosConvenioComNavegador(numero, opcoes, dia
         payload: {
           ...resultado.payload,
           fluxo: "playwright-publico",
+          canalNavegador,
           idConvenio: extracaoId.idConvenio,
           etapas,
           diagnosticoFetch,
@@ -687,19 +716,21 @@ async function consultarSaldoRendimentosConvenioComNavegador(numero, opcoes, dia
       payload: {
         ...resultado.payload,
         fluxo: "playwright-publico",
+        canalNavegador,
         idConvenio: extracaoId.idConvenio,
         etapas,
         diagnosticoFetch,
       },
     };
   } catch (error) {
-    return montarFalhaConsulta(numero, opcoes.consultadoEm, "abrir_rendimentos", error.message, {
+    return montarFalhaConsulta(numero, opcoes.consultadoEm, browser ? "abrir_rendimentos" : "iniciar_navegador", error.message, {
       fluxo: "playwright-publico",
+      canalNavegador,
       etapas,
       diagnosticoFetch,
     });
   } finally {
-    await browser.close();
+    if (browser) await browser.close();
   }
 }
 
@@ -814,6 +845,7 @@ module.exports = {
   extrairIdConvenioDoHtmlConsulta,
   selecionarConvenioPorIdConvenio,
   consultarTelaRendimentosComSessao,
+  iniciarNavegadorRendimentos,
   consultarSaldoRendimentosConvenio,
   consultarSaldoRendimentosCarteira,
 };

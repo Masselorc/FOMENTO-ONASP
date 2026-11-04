@@ -171,6 +171,56 @@ test("persistirRateiosOperacionais reutiliza item conhecido por chave sem duplic
   assert.equal(client.chamadas.filter((c) => /INSERT INTO profor_2022_item_rateios/.test(c.sql)).length, 2);
 });
 
+test("salvar rateio de uma natureza preserva os rateios ativos da outra natureza do item", async () => {
+  const memoria = [
+    { item_conhecido_id: 321, area: "N/A", natureza: "CAPITAL", ativo: true, quantidade_referencia: 1, valor_previsto_referencia: 1000 },
+    { item_conhecido_id: 321, area: "N/A", natureza: "CUSTEIO", ativo: true, quantidade_referencia: 10, valor_previsto_referencia: 30000 },
+  ];
+  let estadoAnteriorLog = null;
+  const client = {
+    async query(sql, params) {
+      if (/SELECT id FROM profor_2022_itens_conhecidos/.test(sql)) return { rows: [{ id: 321 }] };
+      if (/SELECT area, natureza/.test(sql)) {
+        return { rows: memoria.filter((linha) => linha.item_conhecido_id === params[0]
+          && linha.ativo && (!/natureza = \$2/.test(sql) || linha.natureza === params[1])).map((linha) => ({ ...linha })) };
+      }
+      if (/UPDATE profor_2022_item_rateios/.test(sql)) {
+        for (const linha of memoria) {
+          if (linha.item_conhecido_id === params[1] && linha.ativo
+            && (!/natureza = \$3/.test(sql) || linha.natureza === params[2])) linha.ativo = false;
+        }
+      }
+      if (/INSERT INTO profor_2022_item_rateios/.test(sql)) {
+        memoria.push({ item_conhecido_id: params[0], area: params[2], natureza: params[3], quantidade_referencia: params[4], valor_previsto_referencia: params[5], ativo: true });
+      }
+      if (/INSERT INTO profor_2022_revisao_logs/.test(sql)) estadoAnteriorLog = JSON.parse(params[2]);
+      return { rows: [] };
+    },
+  };
+  await persistirRateiosOperacionais({
+    contexto: { ...contextoPersistencia("saldo-residual"), itemConhecidoId: 321 },
+    linhas: linhasPersistencia(),
+    evento: "ALTERAR_QUANTIDADE_RATEIO",
+  }, { withTransaction: async (callback) => callback(client) });
+
+  assert.deepEqual(memoria.filter((linha) => linha.natureza === "CAPITAL"), [{ item_conhecido_id: 321, area: "N/A", natureza: "CAPITAL", ativo: true, quantidade_referencia: 1, valor_previsto_referencia: 1000 }]);
+  assert.equal(memoria.filter((linha) => linha.natureza === "CUSTEIO" && linha.ativo).length, 2);
+  assert.equal(estadoAnteriorLog.length, 1);
+  assert.equal(estadoAnteriorLog[0].natureza, "CUSTEIO");
+});
+
+test("natureza ausente nao inicia transacao nem substitui rateios legados", async () => {
+  let transacoes = 0;
+  for (const natureza of [null, undefined, ""]) {
+    await assert.rejects(() => persistirRateiosOperacionais({
+      contexto: { ...contextoPersistencia(), natureza },
+      linhas: linhasPersistencia(),
+      evento: "ALTERAR_QUANTIDADE_RATEIO",
+    }, { withTransaction: async () => { transacoes += 1; } }), /Informe a natureza/);
+  }
+  assert.equal(transacoes, 0);
+});
+
 test("persistirRateiosOperacionais propaga falha de Postgres sem fallback silencioso", async () => {
   const client = criarClienteMock([
     { rows: [] },
@@ -253,6 +303,20 @@ test("area invalida e rejeitada", async () => {
   }, opcoesTeste(dados)), /Área inválida/);
 });
 
+test("alterar area nao permite substituir a natureza da linha-mae pelo payload", async () => {
+  const dados = montarDados();
+  const mae = dados.linhasMae.DF.find((linha) => linha.tipo === "ITEM_NOVO");
+  const filha = dados.linhasFilhas.DF.find((linha) => linha.parentId === mae.id);
+  const capturas = [];
+  await assert.rejects(() => salvarAreaRevisaoPlano({
+    parentId: mae.id,
+    linhaFilhaId: filha.id,
+    areaNova: "OUVIDORIA",
+    natureza: "CUSTEIO",
+  }, opcoesTeste(dados, capturas)), (erro) => erro.statusCode === 409 && /natureza/.test(erro.message));
+  assert.equal(capturas.length, 0);
+});
+
 test("rateio com soma divergente e rejeitado", async () => {
   const dados = montarDados();
   const mae = dados.linhasMae.DF.find((linha) => linha.descricao === "Notebook operacional");
@@ -319,6 +383,57 @@ test("item novo classificado deixa de ficar como NAO_CLASSIFICADO", async () => 
 
   assert.notEqual(resultado.linhaFilhaAtualizada.area, "NAO_CLASSIFICADO");
   assert.notEqual(resultado.linhaFilhaAtualizada.status, "AREA_NAO_CLASSIFICADA");
+});
+
+test("area persistida com falha na recarga devolve aviso sem fingir rollback", async () => {
+  const dados = montarDados();
+  const mae = dados.linhasMae.DF.find((linha) => linha.tipo === "ITEM_NOVO");
+  const filha = dados.linhasFilhas.DF.find((linha) => linha.parentId === mae.id);
+  const capturas = [];
+  const opcoes = {
+    ...opcoesTeste(dados, capturas),
+    pularRegerarRecarga: false,
+    carregarPadsOperacional: async () => { throw new Error("falha simulada de leitura"); },
+  };
+  const resultado = await salvarAreaRevisaoPlano({
+    parentId: mae.id,
+    linhaFilhaId: filha.id,
+    areaNova: "OUVIDORIA",
+  }, opcoes);
+
+  assert.equal(capturas.length, 1);
+  assert.equal(resultado.persistido, true);
+  assert.equal(resultado.linhaFilhaAtualizada.area, "OUVIDORIA");
+  assert.equal(resultado.recargaOperacional.sucesso, false);
+  assert.equal(resultado.recargaOperacional.aptoParaUsoLocal, false);
+  assert.match(resultado.avisos[0], /salva, mas a recarga operacional falhou/);
+});
+
+test("rateio persistido detecta resultado sem sucesso da recarga e sucesso subsequente", async () => {
+  const dados = montarDados();
+  const mae = dados.linhasMae.DF.find((linha) => linha.descricao === "Notebook operacional");
+  const payload = {
+    parentId: mae.id,
+    linhas: [{ area: "OUVIDORIA", quantidade: 5 }, { area: "CORREGEDORIA", quantidade: 5 }],
+  };
+  const capturas = [];
+  const opcoes = {
+    ...opcoesTeste(dados, capturas),
+    pularRegerarRecarga: false,
+    carregarPadsOperacional: async () => ({ sucesso: false, aptoParaUsoLocal: false, totalImpedimentos: 1 }),
+  };
+  const falha = await salvarRateioRevisaoPlano(payload, opcoes);
+  assert.equal(falha.persistido, true);
+  assert.equal(falha.recargaOperacional.sucesso, false);
+  assert.equal(falha.avisos.length, 1);
+
+  opcoes.carregarPadsOperacional = async () => ({ sucesso: true, aptoParaUsoLocal: false, totalPendenciasRevisao: 2 });
+  const concluida = await salvarRateioRevisaoPlano(payload, opcoes);
+  assert.equal(concluida.recargaOperacional.sucesso, true);
+  assert.equal(concluida.recargaOperacional.totalPendenciasRevisao, 2);
+  assert.equal(concluida.recargaOperacional.aptoParaUsoLocal, false);
+  assert.deepEqual(concluida.avisos, []);
+  assert.equal(capturas.length, 2);
 });
 
 test("servico de decisoes nao chama origem antiga nem publicacao", () => {

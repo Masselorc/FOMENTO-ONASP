@@ -97,9 +97,15 @@ function normalizarCarteiraConvenioProfor(convenio) {
 function normalizarItemPlanoConsolidado(item) {
   const valorPrevisto = moedaParaNumeroProfor(item?.valorPrevisto);
   const valorExecutado = moedaParaNumeroProfor(item?.valorExecutado);
+  // A revisão PAD usa o identificador ESCOLA_PENAL. O consolidado exibe a
+  // mesma área como ESCOLA PENAL, sem alterar a memória de rateio ou o PAD.
+  const area = normalizarTextoProfor(item?.area) === "ESCOLA_PENAL"
+    ? "ESCOLA PENAL"
+    : item?.area;
 
   return {
     ...item,
+    area,
     saldo: arredondarMoedaProfor(valorPrevisto - valorExecutado),
     saldoEconomicidade: calcularEconomicidadeItem(item, []),
     percentualExecucao: valorPrevisto > 0 ? Math.round((valorExecutado / valorPrevisto) * 10000) / 100 : 0,

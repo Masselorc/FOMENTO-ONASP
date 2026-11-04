@@ -13,47 +13,41 @@ const {
   reverterHistoricoParametrosMinimos
 } = require("../../backend/services/parametros-minimos-service");
 
-function assertFalhaSenhaInvalida(resultado) {
-  assert.equal(resultado?.success, false);
-  assert.match(String(resultado?.message || ""), /senha inválida/i);
-}
-
-test("salvarOrcamento2026 rejeita senha inválida", async () => {
+test("salvarOrcamento2026 nao exige senha de edicao", async () => {
   const resultado = await salvarOrcamento2026({
-    password: "senha-invalida",
     changes: {}
   });
-  assertFalhaSenhaInvalida(resultado);
+  assert.equal(resultado?.success, false);
+  assert.match(String(resultado?.message || ""), /Não há alterações/i);
 });
 
-test("criarProcessoVinculadoOrcamento2026 rejeita senha inválida", async () => {
-  const resultado = await criarProcessoVinculadoOrcamento2026({
-    password: "senha-invalida"
-  });
-  assertFalhaSenhaInvalida(resultado);
+test("criarProcessoVinculadoOrcamento2026 nao exige senha de edicao", async () => {
+  const resultado = await criarProcessoVinculadoOrcamento2026({});
+  assert.equal(resultado?.success, false);
+  assert.match(String(resultado?.message || ""), /processoPaiId/i);
 });
 
-test("alocarSaldoOrcamento2026 rejeita senha inválida", async () => {
-  const resultado = await alocarSaldoOrcamento2026({
-    password: "senha-invalida"
-  });
-  assertFalhaSenhaInvalida(resultado);
+test("alocarSaldoOrcamento2026 nao exige senha de edicao", async () => {
+  const resultado = await alocarSaldoOrcamento2026({});
+  assert.equal(resultado?.success, false);
+  assert.match(String(resultado?.message || ""), /origemId/i);
 });
 
-test("salvarParametrosMinimos rejeita senha inválida", async () => {
+test("salvarParametrosMinimos nao exige senha de edicao", async () => {
   const resultado = await salvarParametrosMinimos({
-    password: "senha-invalida",
     changes: {}
   });
-  assertFalhaSenhaInvalida(resultado);
+  assert.equal(resultado?.success, false);
+  assert.match(String(resultado?.message || ""), /Não há alterações/i);
 });
 
-test("reverterHistoricoParametrosMinimos rejeita senha inválida", async () => {
-  const resultado = await reverterHistoricoParametrosMinimos({
-    password: "senha-invalida",
-    historicoId: 1
-  });
-  assertFalhaSenhaInvalida(resultado);
+test("reverterHistoricoParametrosMinimos nao exige senha de edicao", async () => {
+  // Sem DATABASE_URL nesta sessao, a operacao deve falhar pelo banco,
+  // nunca pela senha.
+  await assert.rejects(
+    () => reverterHistoricoParametrosMinimos({ historicoId: 1 }),
+    /DATABASE_URL nao configurada/
+  );
 });
 
 test("valorBooleano aceita true, 1, '1', 'true' e rejeita o resto", () => {

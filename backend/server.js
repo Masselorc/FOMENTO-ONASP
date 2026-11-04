@@ -57,7 +57,7 @@ const {
   executarEtapaRendimentos
 } = require("./services/profor-2022/profor-atualizacao-consolidada-service");
 const {
-  calcularUltimaAtualizacaoDadosProfor2022
+  obterUltimaAtualizacaoDadosProfor2022
 } = require("./services/profor-2022/profor-atualizacao-meta-service");
 const revisaoDecisaoService = require("./services/profor-2022/profor-pad-revisao-decisao-service");
 const {
@@ -302,7 +302,9 @@ function normalizarUltimaAtualizacaoDetru(registro) {
   let resumo = null;
   if (registro.resumo_json) {
     try {
-      resumo = JSON.parse(registro.resumo_json);
+      resumo = typeof registro.resumo_json === "string"
+        ? JSON.parse(registro.resumo_json)
+        : registro.resumo_json;
     } catch {
       resumo = null;
     }
@@ -312,7 +314,7 @@ function normalizarUltimaAtualizacaoDetru(registro) {
     id: registro.id ?? null,
     iniciadoEm: registro.iniciado_em ?? null,
     concluidoEm: registro.concluido_em ?? null,
-    sucesso: registro.sucesso === 1,
+    sucesso: registro.sucesso === true || registro.sucesso === 1,
     caminhoArquivo: registro.caminho_arquivo ?? null,
     arquivoHash: registro.arquivo_hash ?? null,
     totalCarteiraAtiva: registro.total_carteira_ativa ?? 0,
@@ -325,21 +327,7 @@ function normalizarUltimaAtualizacaoDetru(registro) {
 }
 
 async function obterUltimaAtualizacaoDadosProfor2022Seguro() {
-  let ultimaDetru = null;
-  try {
-    ultimaDetru = normalizarUltimaAtualizacaoDetru(await obterUltimaAtualizacaoDetru());
-  } catch {
-    ultimaDetru = null;
-  }
-
-  let ultimaRendimentos = null;
-  try {
-    ultimaRendimentos = await obterUltimaConsultaRendimentos();
-  } catch {
-    ultimaRendimentos = null;
-  }
-
-  return calcularUltimaAtualizacaoDadosProfor2022(ultimaDetru, ultimaRendimentos);
+  return obterUltimaAtualizacaoDadosProfor2022();
 }
 
 function carregarCatalogoAplicacaoLocal() {
@@ -543,18 +531,12 @@ async function rotearApi(req, res, pathname) {
     }
 
     if (req.method === "POST" && pathname === "/api/orcamento-2026/processos-vinculados/criar") {
-      const payload = await lerJsonBody(req);
-      const resultado = await criarProcessoVinculadoOrcamento2026(payload);
-      const resultadoPublicado = await publicarAposSalvamento(resultado);
-      enviarJson(res, resultadoPublicado.success ? 200 : 400, resultadoPublicado);
+      enviarJson(res, 410, { success: false, message: "Remanejamento removido. Cadastre o processo direto com valor previsto." });
       return;
     }
 
     if (req.method === "POST" && pathname === "/api/orcamento-2026/saldos/alocar") {
-      const payload = await lerJsonBody(req);
-      const resultado = await alocarSaldoOrcamento2026(payload);
-      const resultadoPublicado = await publicarAposSalvamento(resultado);
-      enviarJson(res, resultadoPublicado.success ? 200 : 400, resultadoPublicado);
+      enviarJson(res, 410, { success: false, message: "Remanejamento removido. Cadastre o processo direto com valor previsto." });
       return;
     }
 
@@ -986,10 +968,7 @@ async function rotearApi(req, res, pathname) {
         avisos.push(`Diagnostico consolidado indisponivel: ${err?.message || err}`);
       }
 
-      const ultimaAtualizacaoDados = calcularUltimaAtualizacaoDadosProfor2022(
-        ultimaAtualizacaoDetru,
-        ultimaConsultaRendimentos
-      );
+      const ultimaAtualizacaoDados = await obterUltimaAtualizacaoDadosProfor2022();
 
       enviarJson(res, 200, {
         success: true,

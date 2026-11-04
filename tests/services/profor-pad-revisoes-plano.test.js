@@ -337,3 +337,25 @@ test("itens ja materializados em planoAplicacaoReconstruido nao sao re-listados 
   const linhasPad = (resultado.linhasMae.AL || []).filter((l) => l.tipo === "ITEM_PAD");
   assert.equal(linhasPad.length, 1);
 });
+
+test("rateio reconstruido sem area conta como pendencia real e deixa resumo da UF pendente", () => {
+  const recarga = recargaBase();
+  recarga.planoAplicacaoReconstruido[0].area = "NAO INFORMADO";
+  // A mesma linha-mae tem duas filhas; a pendencia deve contar o grupo uma vez.
+  recarga.planoAplicacaoReconstruido[1].area = "NAO_CLASSIFICADO";
+  recarga.impedimentos = [];
+  recarga.alertas = [];
+  recarga.pendenciasRevisao = [{
+    tipo: "area_nao_classificada",
+    uf: "DF",
+    chaveItem: "900001::notebook",
+  }];
+
+  const resultado = montarRevisoesPlanoPad({ recarga });
+  assert.equal(resultado.resumoPorUf.DF.itensPendentes, 1);
+  assert.equal(resultado.resumoPorUf.DF.pendenciasReais, 1);
+  assert.equal(resultado.resumoPorUf.DF.statusRevisao, "PENDENTE_REVISAO");
+  assert.equal(resultado.pendencias.DF[0].tipo, "area_nao_classificada");
+  assert.equal(resultado.linhasMae.DF.filter((linha) => linha.tipo === "ITEM_NOVO").length, 0);
+  assert.equal(resultado.resumoPorUf.DF.totalPorArea.NAO_CLASSIFICADO, 30000);
+});

@@ -72,12 +72,40 @@ function Test-ServidorLocal {
 }
 
 function Get-PidServidor {
-  # Sem -State: nesta maquina Get-NetTCPConnection retorna State vazio,
-  # entao -State Listen retornava nada (PID nulo) e o tray abortava.
-  $conn = Get-NetTCPConnection -LocalPort $porta -ErrorAction SilentlyContinue |
-    Where-Object { -not $_.State -or $_.State -eq "Listen" } |
-    Select-Object -First 1
-  if ($conn -and $conn.OwningProcess) { return [int]$conn.OwningProcess }
+  # Filtro exige PID > 0: Get-NetTCPConnection pode listar registro com
+  # OwningProcess 0 (CLOSED/TIME_WAIT) em primeiro, o que antes virou PID nulo.
+  $conns = @(Get-NetTCPConnection -LocalPort $porta -ErrorAction SilentlyContinue |
+    Where-Object { $_.OwningProcess -gt 0 })
+  if ($conns.Count) {
+    $ord = @($conns | Sort-Object { if ($_.State -match "Listen") { 0 } else { 1 } }, { $_.LocalAddress })
+    $pid = $ord[0].OwningProcess
+    if ($pid -gt 0) { return [int]$pid }
+  }
+  # Fallback 1: netstat quando Get-NetTCPConnection nao retorna PID util.
+  try {
+    $linhas = @(netstat -ano -p TCP | Select-String "127\.0\.0\.1:$porta" | Select-String "LISTENING")
+    foreach ($linha in $linhas) {
+      $partes = ($linha.Line -split "\s+") | Where-Object { $_ -ne "" }
+      if ($partes.Count) {
+        $cand = [int]$partes[-1]
+        if ($cand -gt 0) { return $cand }
+      }
+    }
+  } catch {}
+  return $null
+}
+
+function Get-PidBackendPorProcesso {
+  # Fallback por processo (util quando a tabela de sockets nao expoe PID).
+  try {
+    $procs = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction Stop)
+    foreach ($proc in $procs) {
+      $cmd = [string]$proc.CommandLine
+      if ($cmd -like "*backend/server.js*" -or $cmd -like "*backend\server.js*") {
+        return [int]$proc.ProcessId
+      }
+    }
+  } catch {}
   return $null
 }
 
@@ -226,11 +254,20 @@ function Stop-ServidorNode {
   if (-not $pidAlvo -and $pidPorta) {
     if ((Test-PidServidorDoProjeto $pidPorta) -eq $true) {
       $pidAlvo = $pidPorta
-    } else {
+    } elseif ((Test-PidServidorDoProjeto $pidPorta) -eq $false) {
       Write-TrayLog "Porta 8790 ocupada por PID=$pidPorta fora do projeto; nao encerrado."
       [System.Windows.Forms.MessageBox]::Show("A porta 8790 esta ocupada por outro processo (PID $pidPorta). O tray nao vai encerra-lo. Feche manualmente no Gerenciador de Tarefas.", "FOMENTO ONASP") | Out-Null
       $script:serverProcess = $null
       return
+    } else {
+      Write-TrayLog "Porta 8790 com PID=$pidPorta nao confirmado; usando varredura de processos."
+    }
+  }
+  if (-not $pidAlvo) {
+    $pidScan = Get-PidBackendPorProcesso
+    if ($pidScan -and (Test-PidServidorDoProjeto $pidScan) -eq $true) {
+      $pidAlvo = $pidScan
+      Write-TrayLog "PID=$pidScan encontrado por varredura de processos."
     }
   }
 
@@ -284,24 +321,27 @@ if (-not $pooler) {
 }
 
 # Se ja esta de pe (processo antigo), anexa ao tray sem perguntar senha de novo.
-# Review Focus: se a porta nao pertence ao projeto, avisa e nao assume (sem icone).
 if (Test-ServidorLocal) {
   $pidPorta = Get-PidServidor
+  if (-not $pidPorta) { $pidPorta = Get-PidBackendPorProcesso }
   $doProjeto = $true
   if ($pidPorta) { $doProjeto = Test-PidServidorDoProjeto $pidPorta } else { $doProjeto = $null }
-  if ($doProjeto -ne $true) {
+  if ($doProjeto -eq $false) {
     Write-TrayLog "Porta 8790 ocupada por processo nao confirmado como parte do projeto (PID=$pidPorta). Abortando sem icone."
     try { [System.Windows.Forms.MessageBox]::Show("A porta 8790 esta ocupada por outro processo (PID $pidPorta), fora do FOMENTO ONASP. O tray nao vai assumir esse servidor.", "FOMENTO ONASP") | Out-Null } catch {}
     try { $script:mutex.ReleaseMutex() } catch {}
     $script:mutex.Dispose()
     return
   }
+  if ($doProjeto -eq $null) {
+    Write-TrayLog "Servidor respondeu HTTP 200 mas PID nao foi confirmado (PID=$pidPorta). Anexando mesmo assim."
+  }
   Write-TrayLog "Servidor ja ativo. PID=$pidPorta. Anexado ao tray."
   Open-Chrome -Url $urlAplicacao
   $script:lastOpen = Get-Date
 } else {
   $pidPorta = Get-PidServidor
-  if ($pidPorta -and (Test-PidServidorDoProjeto $pidPorta) -ne $true) {
+  if ($pidPorta -and (Test-PidServidorDoProjeto $pidPorta) -eq $false) {
     Write-TrayLog "Porta 8790 ocupada por processo nao confirmado como parte do projeto (PID=$pidPorta), sem HTTP 200. Abortando antes de pedir senha."
     try { [System.Windows.Forms.MessageBox]::Show("A porta 8790 esta ocupada por outro processo (PID $pidPorta), fora do FOMENTO ONASP. O tray nao vai assumir esse servidor.", "FOMENTO ONASP") | Out-Null } catch {}
     try { $script:mutex.ReleaseMutex() } catch {}

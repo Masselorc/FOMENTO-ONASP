@@ -286,6 +286,16 @@ function montarRevisoesPlanoPad(opcoes = {}) {
     const mae = criarMaeDeGrupo(grupo, filhos);
     resultado.linhasMae[grupo.uf].push(mae);
     resultado.linhasFilhas[grupo.uf].push(...filhos);
+    if (filhos.some((filho) => filho.area === "NAO_CLASSIFICADO")) {
+      resultado.pendencias[grupo.uf].push({
+        tipo: "area_nao_classificada",
+        parentId: mae.id,
+        uf: mae.uf,
+        numeroConvenio: mae.numeroConvenio,
+        chaveItem: mae.chaveItem,
+        detalhe: "Item PAD possui rateio com área não classificada.",
+      });
+    }
   }
 
   // Consome tanto recarga.pendenciasRevisao (fluxo atual pos-febb8a4) quanto

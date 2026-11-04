@@ -194,6 +194,7 @@ function ehAlertaAuditoriaSuprimido(tipo) {
 // São redirecionadas para `pendenciasRevisao` e tratadas na tela
 // "Revisões PAD — Plano de Aplicação Detalhado".
 const TIPOS_PENDENCIA_REVISAO = new Set([
+  "area_nao_classificada",
   "item_novo_sem_rateio_memorizado",
   "item_pad_sem_rateio_memorizado",
   "rateio_memorizado_sem_peso_operacional",
@@ -212,6 +213,12 @@ const TIPOS_PENDENCIA_REVISAO = new Set([
 
 function ehPendenciaRevisao(tipo) {
   return TIPOS_PENDENCIA_REVISAO.has(tipo);
+}
+
+function linhaTemAreaClassificada(linha) {
+  const area = String(linha.area || "").trim().toUpperCase().replace(/\s+/g, "_");
+  return ["OUVIDORIA", "CORREGEDORIA", "ESCOLA_PENAL", "N/A", "NA"].includes(area)
+    || (area === "NAO_INFORMADO" && linha.saldoResidualTecnico === true);
 }
 
 // Agrupa pendências por convênio + UF para exibir na tela de recarga apenas
@@ -453,6 +460,17 @@ async function carregarPadsOperacional(opcoes = {}) {
         continue;
       }
       resultado.planoAplicacaoReconstruido.push(...(linhas.linhas || []));
+      if ((linhas.linhas || []).some((linha) => !linhaTemAreaClassificada(linha))) {
+        registrarOcorrencia(montarRegistro({
+          tipo: "area_nao_classificada",
+          numeroConvenio: item.numeroConvenio,
+          uf: item.uf,
+          descricao: item.descricaoOriginal,
+          chaveItem: item.chaveItem,
+          detalhe: "Item PAD possui rateio com área não classificada.",
+          ...dadosOriginaisDoItemPad(item),
+        }));
+      }
       resultado.alertas.push(...(linhas.alertasItem || []));
       for (const imped of linhas.impedimentosItem || []) {
         registrarOcorrencia(imped);
