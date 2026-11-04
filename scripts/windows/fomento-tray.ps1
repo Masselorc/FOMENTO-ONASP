@@ -240,7 +240,16 @@ Write-TrayLog "Tray iniciado."
 # --- Instância única: se ja ha um tray aberto, so abre o Chrome e sai ---
 $script:mutex = New-Object System.Threading.Mutex($false, "FOMENTO-ONASP-TRAY")
 $mutexAdquirido = $false
-try { $mutexAdquirido = $script:mutex.WaitOne(0) } catch { $mutexAdquirido = $false }
+try {
+  $mutexAdquirido = $script:mutex.WaitOne(0)
+} catch [System.Threading.AbandonedMutexException] {
+  # Mutex abandonado (tray anterior morto/crash sem ReleaseMutex): significa que
+  # o mutex FOI adquirido; assumimos a posicao em vez de fingir segunda instancia.
+  Write-TrayLog "Mutex abandonado detectado; assumindo a instancia unica."
+  $mutexAdquirido = $true
+} catch {
+  $mutexAdquirido = $false
+}
 if (-not $mutexAdquirido) {
   Write-TrayLog "Segunda instancia detectada; abrindo Chrome e saindo (instancia unica)."
   try { Open-Chrome -Url $urlAplicacao } catch {}
@@ -270,19 +279,15 @@ if (-not $pooler) {
 if (Test-ServidorLocal) {
   $pidPorta = Get-PidServidor
   $doProjeto = $true
-  if ($pidPorta) { $doProjeto = Test-PidServidorDoProjeto $pidPorta }
-  if ($doProjeto -eq $false) {
-    Write-TrayLog "Porta 8790 ocupada por PID=$pidPorta fora do projeto. Abortando sem icone."
+  if ($pidPorta) { $doProjeto = Test-PidServidorDoProjeto $pidPorta } else { $doProjeto = $null }
+  if ($doProjeto -ne $true) {
+    Write-TrayLog "Porta 8790 ocupada por processo nao confirmado como parte do projeto (PID=$pidPorta). Abortando sem icone."
     try { [System.Windows.Forms.MessageBox]::Show("A porta 8790 esta ocupada por outro processo (PID $pidPorta), fora do FOMENTO ONASP. O tray nao vai assumir esse servidor.", "FOMENTO ONASP") | Out-Null } catch {}
     try { $script:mutex.ReleaseMutex() } catch {}
     $script:mutex.Dispose()
     return
   }
-  if ($doProjeto -eq $null) {
-    Write-TrayLog "Origem do processo na porta 8790 nao confirmada; anexado ao tray."
-  } else {
-    Write-TrayLog "Servidor ja ativo. PID=$pidPorta. Anexado ao tray."
-  }
+  Write-TrayLog "Servidor ja ativo. PID=$pidPorta. Anexado ao tray."
   Open-Chrome -Url $urlAplicacao
   $script:lastOpen = Get-Date
 } else {
