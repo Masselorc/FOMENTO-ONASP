@@ -1,5 +1,27 @@
 # Diário de bordo
 
+## 04/11/2026 — Tray icon bonito para o FOMENTO-ONASP
+- Tarefa: ícone na bandeja do Windows para abrir o programa (clique esquerdo), ir direto aos menus principais (clique direito) e encerrar tudo incluindo o processo `node`. Reaproveitar ícone preto/prata já criado para o atalho da área de trabalho.
+- Implementado: `scripts/windows/fomento-tray.ps1` — `NotifyIcon` nativo PowerShell 5.1, tooltip "FOMENTO ONASP - servidor local (clique direito para opções)", balão "Servidor ativo. Clique direito no icone para controlar.", 11 atalhos diretos na ordem do sidebar (Painel Geral, Detalhamento por Estado, Formalização PROFOR 2026, PROFOR 2022, FAF 2021, Doações 2023, Contatos UFs, Parâmetros Mínimos, Orçamento 2026, Sistema, Revisão de divergências) + separador + Reiniciar/Encerrar com confirmação; Encerrar mata só PID da porta 8790 ou PID salvo confirmado como `node` de `backend/server.js`, nunca mass-kill; `frontend/js/app.js` — deep link `?view=` com whitelist `VIEWS_TRAY` e fallback dashboard, preserva `proforSubview=registros-pad`.
+- Correção pós-validação: `Get-PidServidor` sem filtro `-State Listen` (nesta máquina `State` vem vazio e o tray abortava como peça estrangeira — "PID="); corrigido para aceitar `State` vazio ou `Listen`.
+- Validações: `npm run validar:syntax` OK 110; `npm run validar:json` OK; PSParser Tokenize 0 erros; Playwright `deep link` 3/3 (orcamento/contatos/inválido→dashboard); parity whitelist tray==app 11/11; manual via `FOMENTO ONASP.lnk` — ícone visível após ativar "Windows PowerShell" em Configurações → Barra de tarefas → Outros ícones da bandeja do sistema, clique esquerdo abre Dashboard, direito abre menus, Encerrar derruba 8790 confirmável.
+- Preservação: sem dependência nova, sem tocar `frontend/data/publicados/`, banco, `.env` ou logs; commit scope restrito a `fomento-tray.ps1` + `app.js` + `app.spec.js` (e docs spec/plan).
+- Risco: baixo; rollback `git revert <SHA>` do fix Get-PidServidor + do tray.
+- Pendências: coverage das outras 9 views não persistida (check temporário 14/14); Step 5 manual já validado pelo usuário em 04/11/2026.
+
+## 11/10/2026 — Orçamento 2026: diagnóstico financeiro e estrutura A
+
+- Tarefa: examinar backend, persistência, contrato de saldo e layout da página. Relatório e harnesses em `output/diagnosticos/orcamento-2026-2026-10-11/`.
+- Informação recebida: o usuário confirmou que o valor reservado abate crédito desde o cadastro e escolheu A na comparação do design-helper.
+- Decisão: crédito, reservas e disponível no topo; filtros e carteira em seguida; relacionados, extrato e indicadores abaixo. Reserva global conta o envelope pai uma vez, sem duplicar filhos.
+- Código alterado: somente funções de apresentação e template de Orçamento 2026 em `frontend/js/app.js`. Adicionados resumo por reservas e extrato ativo; esclarecidos “Adicionar processo relacionado” e “Saldo planejado”. Mantidos componentes, tokens, contratos de edição e dependências.
+- Diagnóstico: consulta reaplica ajustes financeiros fixos sem histórico; saldos gerenciais divergem do crédito livre; cadastro relacionado não reserva crédito; divisão ignora remanejamentos; risco de concorrência/reenvio; execução dos filhos não consolidada; validações monetárias/integridade insuficientes. Classificações, evidências, impacto, testes e rollback no relatório.
+- Fonte publicada: crédito R$ 6.100.000,00, reservas R$ 6.054.600,00 e livre R$ 45.400,00. Não conferido com a base atual; R$ 825.524,00 permanece indicador gerencial secundário.
+- Validações: 56 testes existentes aprovados (0 falhas/0 skips); dez reproduções isoladas; sete casos de apresentação aprovados; sintaxe aprovada. Prévia isolada: ordem A, busca/limpeza, crédito estável ao filtrar, três movimentos e texto explicativo legível. DOM da aplicação em área móvel de 390 px conferido; não é ensaio em aparelho físico.
+- Preservação: alterações preexistentes de app.js e demais arquivos mantidas. Comparação, screenshots e cópia anterior ficaram fora do checkout. Serviços financeiros, banco e dados publicados não alterados; nenhuma publicação, migration, commit ou push.
+- Pendências/risco: corrigir F01–F11 e reconciliar a base. Layout melhora a leitura, mas não comprova confiabilidade das operações financeiras. Exportações e gravações operacionais não foram testadas nesta etapa.
+- Rollback: patch apenas desta tarefa em `C:/Users/marce/.codex/visualizations/2026/10/11/01a12c84-22aa-7d50-b947-9ff4e36e80ee/layout-A.patch`, com verificação reversa aprovada; cópia anterior em `app-antes-layout-A.js` na mesma pasta. Conferir alterações posteriores e reverter somente os hunks locais, sem descartar trabalho anterior.
+
 ## 29/09/2026 — PROFOR 2022: Registros do PAD concluído e auditado
 
 - Objetivo: histórico persistente do PAD com snapshots ANTES/DEPOIS e tela interna de consulta. Foram implementados migration, repository/service, integração com o job Transferegov, APIs e frontend; esta etapa alterou somente documentação e handoff.

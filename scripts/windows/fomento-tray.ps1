@@ -72,8 +72,12 @@ function Test-ServidorLocal {
 }
 
 function Get-PidServidor {
-  $conn = Get-NetTCPConnection -LocalPort $porta -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($conn) { return [int]$conn.OwningProcess }
+  # Sem -State: nesta maquina Get-NetTCPConnection retorna State vazio,
+  # entao -State Listen retornava nada (PID nulo) e o tray abortava.
+  $conn = Get-NetTCPConnection -LocalPort $porta -ErrorAction SilentlyContinue |
+    Where-Object { -not $_.State -or $_.State -eq "Listen" } |
+    Select-Object -First 1
+  if ($conn -and $conn.OwningProcess) { return [int]$conn.OwningProcess }
   return $null
 }
 
