@@ -213,8 +213,13 @@ function Stop-ServidorNode {
 
   $pidAlvo = $null
   if ($pidSalvo) {
-    $pidAlvo = $pidSalvo
-  } elseif ($pidPorta) {
+    if ((Test-PidServidorDoProjeto $pidSalvo) -eq $true) {
+      $pidAlvo = $pidSalvo
+    } else {
+      Write-TrayLog "PID salvo $pidSalvo nao confirmado, nao encerrado."
+    }
+  }
+  if (-not $pidAlvo -and $pidPorta) {
     if ((Test-PidServidorDoProjeto $pidPorta) -eq $true) {
       $pidAlvo = $pidPorta
     } else {
@@ -252,7 +257,7 @@ try {
 }
 if (-not $mutexAdquirido) {
   Write-TrayLog "Segunda instancia detectada; abrindo Chrome e saindo (instancia unica)."
-  try { Open-Chrome -Url $urlAplicacao } catch {}
+  try { Open-FomentoUrl "" } catch {}
   $script:mutex.Dispose()
   return
 }
@@ -291,6 +296,14 @@ if (Test-ServidorLocal) {
   Open-Chrome -Url $urlAplicacao
   $script:lastOpen = Get-Date
 } else {
+  $pidPorta = Get-PidServidor
+  if ($pidPorta -and (Test-PidServidorDoProjeto $pidPorta) -ne $true) {
+    Write-TrayLog "Porta 8790 ocupada por processo nao confirmado como parte do projeto (PID=$pidPorta), sem HTTP 200. Abortando antes de pedir senha."
+    try { [System.Windows.Forms.MessageBox]::Show("A porta 8790 esta ocupada por outro processo (PID $pidPorta), fora do FOMENTO ONASP. O tray nao vai assumir esse servidor.", "FOMENTO ONASP") | Out-Null } catch {}
+    try { $script:mutex.ReleaseMutex() } catch {}
+    $script:mutex.Dispose()
+    return
+  }
   $securePassword = Read-Host "Digite a senha do banco Supabase" -AsSecureString
   $plainPassword = Convert-SecureStringToPlainText $securePassword
   if ([string]::IsNullOrWhiteSpace($plainPassword)) {
