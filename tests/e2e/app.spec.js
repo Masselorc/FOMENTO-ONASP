@@ -1022,3 +1022,17 @@ test("orcamento 2026 expõe ações de divisão e alocação sem erro crítico",
   await expect(viewOrcamento.locator("table.budget-main-table")).toBeVisible();
   expect(falhasCriticas).toEqual([]);
 });
+
+test('deep link ?view=orcamento abre Orçamento', async ({ page }) => {
+  await page.goto('/index.html?view=orcamento');
+  await expect(page.locator('#view-orcamento')).toBeVisible({ timeout: 15000 });
+});
+test('deep link ?view=contatos abre Contatos', async ({ page }) => {
+  await page.goto('/index.html?view=contatos');
+  await expect(page.locator('#view-contatos')).toBeVisible({ timeout: 15000 });
+});
+test('deep link inválido cai no Dashboard', async ({ page }) => {
+  await page.goto('/index.html?view=xyz');
+  await expect(page.locator('#view-dashboard')).toBeVisible({ timeout: 15000 });
+  await expect(page).not.toHaveTitle(/error/i);
+});

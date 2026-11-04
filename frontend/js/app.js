@@ -1485,6 +1485,18 @@ async function carregarLogoParaPDF() {
             }
         }
 
+        const VIEWS_TRAY = ['dashboard', 'detalhamento', 'formalizacao', 'profor2022', 'faf2021', 'doacoes2023', 'contatos', 'diagnostico-ouvidorias', 'orcamento', 'status-sistema', 'revisao-divergencias'];
+
+        function obterViewInicialDaUrl(search) {
+            try {
+                const view = new URLSearchParams(search || '').get('view');
+                const normalizada = String(view || '').trim().toLowerCase();
+                return VIEWS_TRAY.includes(normalizada) ? normalizada : 'dashboard';
+            } catch (erro) {
+                return 'dashboard';
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             carregarLogoLocalParaPDF();
 
@@ -1534,6 +1546,10 @@ async function carregarLogoParaPDF() {
             if (abrirHistoricoPadInicial) {
                 await restaurarDeepLinkHistoricoPadProfor2022();
                 return;
+            }
+            const viewInicialUrl = obterViewInicialDaUrl(window.location.search);
+            if (viewInicialUrl !== 'dashboard') {
+                await toggleView(viewInicialUrl);
             }
             const inicioBootstrapMinimo = DEBUG_PERF_ONASP ? performance.now() : 0;
             registrarPerfOrcamento('bootstrap:minimo', inicioBootstrapMinimo, {
