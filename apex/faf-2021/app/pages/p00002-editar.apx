@@ -181,6 +181,9 @@ page 2 (
 
     pageItem P2_INDICE (
         type: displayOnly
+        serverSideCondition {
+            type: never
+        }
         label {
             label: Índice
             alignment: left
