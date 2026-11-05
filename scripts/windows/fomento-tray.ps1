@@ -62,6 +62,20 @@ function Convert-SecureStringToPlainText {
   }
 }
 
+function Get-DatabaseUrlDoEnv {
+  # Le DATABASE_URL do arquivo .env do repositorio (formato CHAVE=valor).
+  # Retorna $null quando o arquivo nao existe ou a chave nao esta definida,
+  # permitindo que o fluxo antigo (prompt de senha) continue funcionando.
+  $envPath = Join-Path $repoRoot ".env"
+  if (-not (Test-Path $envPath)) { return $null }
+  foreach ($linha in @(Get-Content -Path $envPath -ErrorAction SilentlyContinue)) {
+    if ($linha -match '^\s*DATABASE_URL\s*=\s*(.+?)\s*$') {
+      return $Matches[1].Trim()
+    }
+  }
+  return $null
+}
+
 function Test-ServidorLocal {
   try {
     $response = Invoke-WebRequest -Uri $urlAplicacao -UseBasicParsing -TimeoutSec 3
@@ -348,25 +362,30 @@ if (Test-ServidorLocal) {
     $script:mutex.Dispose()
     return
   }
-  $securePassword = Read-Host "Digite a senha do banco Supabase" -AsSecureString
-  $plainPassword = Convert-SecureStringToPlainText $securePassword
-  if ([string]::IsNullOrWhiteSpace($plainPassword)) {
-    Write-TrayLog "Falha: senha vazia. Abortando sem icone."
-    try { [System.Windows.Forms.MessageBox]::Show("Senha vazia. A aplicação nao foi iniciada.", "FOMENTO ONASP") | Out-Null } catch {}
-    try { $script:mutex.ReleaseMutex() } catch {}
-    $script:mutex.Dispose()
-    return
-  }
-  try {
-    $uri = [Uri]$pooler
-    $encodedPassword = [System.Uri]::EscapeDataString($plainPassword.Trim())
-    $script:databaseUrl = "postgresql://$($uri.UserInfo):$encodedPassword@$($uri.Host):$($uri.Port)$($uri.AbsolutePath)?sslmode=no-verify"
-  } catch {
-    Write-TrayLog "Falha: pooler-url invalido. $($_.Exception.Message)"
-    try { [System.Windows.Forms.MessageBox]::Show("O arquivo supabase/.temp/pooler-url esta invalido. O FOMENTO ONASP nao foi iniciado.", "FOMENTO ONASP") | Out-Null } catch {}
-    try { $script:mutex.ReleaseMutex() } catch {}
-    $script:mutex.Dispose()
-    return
+  $script:databaseUrl = Get-DatabaseUrlDoEnv
+  if (-not [string]::IsNullOrWhiteSpace($script:databaseUrl)) {
+    Write-TrayLog "DATABASE_URL carregada do .env; prompt de senha dispensado."
+  } else {
+    $securePassword = Read-Host "Digite a senha do banco Supabase" -AsSecureString
+    $plainPassword = Convert-SecureStringToPlainText $securePassword
+    if ([string]::IsNullOrWhiteSpace($plainPassword)) {
+      Write-TrayLog "Falha: senha vazia. Abortando sem icone."
+      try { [System.Windows.Forms.MessageBox]::Show("Senha vazia. A aplicação nao foi iniciada.", "FOMENTO ONASP") | Out-Null } catch {}
+      try { $script:mutex.ReleaseMutex() } catch {}
+      $script:mutex.Dispose()
+      return
+    }
+    try {
+      $uri = [Uri]$pooler
+      $encodedPassword = [System.Uri]::EscapeDataString($plainPassword.Trim())
+      $script:databaseUrl = "postgresql://$($uri.UserInfo):$encodedPassword@$($uri.Host):$($uri.Port)$($uri.AbsolutePath)?sslmode=no-verify"
+    } catch {
+      Write-TrayLog "Falha: pooler-url invalido. $($_.Exception.Message)"
+      try { [System.Windows.Forms.MessageBox]::Show("O arquivo supabase/.temp/pooler-url esta invalido. O FOMENTO ONASP nao foi iniciado.", "FOMENTO ONASP") | Out-Null } catch {}
+      try { $script:mutex.ReleaseMutex() } catch {}
+      $script:mutex.Dispose()
+      return
+    }
   }
   try {
     Start-ServidorNode -DatabaseUrl $script:databaseUrl | Out-Null
