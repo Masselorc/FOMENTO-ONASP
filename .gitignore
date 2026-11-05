@@ -44,16 +44,16 @@ _codex_backup_*/
 _codex_backup*/
 *_backup_*/
 
-# Banco de dados — versionado durante desenvolvimento (ver FOMENTO-ONASP#db-versioning)
-# Remover as exceções abaixo quando o banco estabilizar em produção
-!backend/data/onasp.sqlite
-!backend/data/onasp-mj-12666669.sqlite
-!backend/data/backups/
-backend/data/onasp.sqlite-shm
-backend/data/onasp.sqlite-wal
-# Outros .sqlite fora de backend/data permanecem ignorados
+# Banco de dados SQLite — legado.
+# O banco operacional e o Postgres/Supabase via DATABASE_URL. Os .sqlite locais
+# sao copias congeladas de maio/2026, sem uso em runtime (nenhum service os le;
+# apenas scripts de auditoria bloqueados por variavel de ambiente).
+# Nao versionar: ver diagnostico da migracao.
+*.sqlite
+*.sqlite.bak*
 *.sqlite-shm
 *.sqlite-wal
+*.sqlite-journal
 
 # Backups locais de banco de dados
 backend/backups/
