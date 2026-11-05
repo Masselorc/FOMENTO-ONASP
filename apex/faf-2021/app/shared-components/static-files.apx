@@ -1,3 +1,142 @@
+file "flags/ac.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/al.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/am.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/ap.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/ba.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/ce.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/df.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/es.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/go.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/ma.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/mg.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/ms.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/mt.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/pa.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/pb.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/pe.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/pi.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/pr.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/rj.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/rn.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/ro.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/rr.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/rs.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/sc.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/se.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/sp.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "flags/to.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "senappen-logo.png" (
+    mimeType: image/png
+)
+
 file "icons/app-icon-144-rounded.png" (
     mimeType: image/png
     charSet: utf-8

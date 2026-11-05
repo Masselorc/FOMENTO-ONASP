@@ -45,7 +45,6 @@ app FAF2021 (
     }
     runtime {
         allowFeedback: true
-        compatibilityMode: 26.1
     }
     advanced {
         modernizeApp: true

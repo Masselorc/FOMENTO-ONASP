@@ -14,6 +14,19 @@ page 2 (
         warnOnUnsavedChanges: false
     }
 
+    region botoes (
+        name: Botões
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
     region campos (
         name: Dados do item
         type: staticContent
@@ -63,6 +76,28 @@ page 2 (
             whenNoDataFound: Nenhuma alteração registrada.
         }
 
+        column ALTERADO_EM (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Alterado em
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column ALTERADO_POR (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Alterado por
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
         column CAMPO (
             reportColumnQueryId: 1
             derivedColumn: N
@@ -96,56 +131,6 @@ page 2 (
             }
         )
 
-        column ALTERADO_EM (
-            reportColumnQueryId: 4
-            derivedColumn: N
-            heading {
-                heading: Alterado em
-            }
-            layout {
-                sequence: 4
-            }
-        )
-
-        column ALTERADO_POR (
-            reportColumnQueryId: 5
-            derivedColumn: N
-            heading {
-                heading: Alterado por
-            }
-            layout {
-                sequence: 5
-            }
-        )
-
-    )
-
-    region botoes (
-        name: Botões
-        type: staticContent
-        layout {
-            sequence: 30
-            slot: dialogFooter
-        }
-        appearance {
-            template: @/buttons-container
-            templateOptions: #DEFAULT#
-        }
-    )
-
-    pageItem P2_ITEM_ID (
-        type: hidden
-        layout {
-            sequence: 10
-            region: @campos
-            slot: regionBody
-        }
-        source {
-            used: always
-        }
-        security {
-            sessionStateProtection: checksumRequiredSessionLevel
-        }
     )
 
     pageItem P2_INDICE (
@@ -165,30 +150,22 @@ page 2 (
         }
         source {
             type: expression
-            language: plsql
             plsqlExpression: :P2_INDICE
         }
     )
 
-    pageItem P2_UF (
-        type: displayOnly
-        label {
-            label: UF
-            alignment: left
-        }
+    pageItem P2_ITEM_ID (
+        type: hidden
         layout {
-            sequence: 30
+            sequence: 10
             region: @campos
             slot: regionBody
-            alignment: left
-        }
-        appearance {
-            template: @/optional-floating
         }
         source {
-            type: expression
-            language: plsql
-            plsqlExpression: :P2_UF
+            used: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
         }
     )
 
@@ -209,116 +186,7 @@ page 2 (
         }
         source {
             type: expression
-            language: plsql
             plsqlExpression: :P2_OBJETO
-        }
-    )
-
-    pageItem P2_QUANTIDADE (
-        type: numberField
-        label {
-            label: Quantidade
-            alignment: left
-        }
-        layout {
-            sequence: 50
-            region: @campos
-            slot: regionBody
-            alignment: left
-        }
-        appearance {
-            template: @/required-floating
-        }
-        validation {
-            valueRequired: true
-        }
-        source {
-            type: expression
-            language: plsql
-            plsqlExpression: :P2_QUANTIDADE
-        }
-    )
-
-    pageItem P2_VALOR_UNITARIO (
-        type: numberField
-        label {
-            label: Valor unitário
-            alignment: left
-        }
-        layout {
-            sequence: 60
-            region: @campos
-            slot: regionBody
-            alignment: left
-        }
-        appearance {
-            template: @/required-floating
-        }
-        validation {
-            valueRequired: true
-        }
-        source {
-            type: expression
-            language: plsql
-            plsqlExpression: :P2_VALOR_UNITARIO
-        }
-    )
-
-    pageItem P2_VALOR_EXECUTADO (
-        type: numberField
-        label {
-            label: Valor executado
-            alignment: left
-        }
-        layout {
-            sequence: 70
-            region: @campos
-            slot: regionBody
-            alignment: left
-        }
-        appearance {
-            template: @/required-floating
-        }
-        validation {
-            valueRequired: true
-        }
-        default {
-            type: static
-            staticValue: 0
-        }
-        source {
-            type: expression
-            language: plsql
-            plsqlExpression: :P2_VALOR_EXECUTADO
-        }
-    )
-
-    pageItem P2_VALOR_TOTAL (
-        type: displayOnly
-        settings {
-            sendOnPageSubmit: false
-        }
-        label {
-            label: Valor total
-            alignment: left
-        }
-        layout {
-            sequence: 80
-            region: @campos
-            slot: regionBody
-            alignment: left
-        }
-        appearance {
-            template: @/optional-floating
-            formatMask: FM999G999G990D00
-        }
-        source {
-            type: expression
-            language: plsql
-            plsqlExpression: ROUND(NVL(:P2_QUANTIDADE, 0) * NVL(:P2_VALOR_UNITARIO, 0), 2)
-        }
-        security {
-            sessionStateProtection: unrestricted
         }
     )
 
@@ -342,71 +210,130 @@ page 2 (
         }
         source {
             type: expression
-            language: plsql
             plsqlExpression: :P2_OBSERVACAO
         }
     )
 
-    dynamicAction recalcular-total-quantidade (
-        name: Recalcular total pela quantidade
-        execution {
-            sequence: 10
+    pageItem P2_QUANTIDADE (
+        type: numberField
+        label {
+            label: Quantidade
+            alignment: left
         }
-        when {
-            event: change
-            selectionType: items
-            items: P2_QUANTIDADE
+        layout {
+            sequence: 50
+            region: @campos
+            slot: regionBody
+            alignment: left
         }
-
-        action recalcular-total-quantidade-valor (
-            name: Recalcular total
-            action: setValue
-            affectedElements {
-                selectionType: items
-                items: P2_VALOR_TOTAL
-            }
-            execution {
-                sequence: 10
-                fireOnInit: false
-            }
-            settings {
-                type: plsqlExpression
-                itemsToSubmit: P2_QUANTIDADE,P2_VALOR_UNITARIO
-                plsqlExpression: TO_CHAR(ROUND(NVL(:P2_QUANTIDADE, 0) * NVL(:P2_VALOR_UNITARIO, 0), 2))
-            }
-        )
-
+        appearance {
+            template: @/required-floating
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            type: expression
+            plsqlExpression: :P2_QUANTIDADE
+        }
     )
 
-    dynamicAction recalcular-total-valor-unitario (
-        name: Recalcular total pelo valor unitário
-        execution {
-            sequence: 20
+    pageItem P2_UF (
+        type: displayOnly
+        label {
+            label: UF
+            alignment: left
         }
-        when {
-            event: change
-            selectionType: items
-            items: P2_VALOR_UNITARIO
+        layout {
+            sequence: 30
+            region: @campos
+            slot: regionBody
+            alignment: left
         }
+        appearance {
+            template: @/optional-floating
+        }
+        source {
+            type: expression
+            plsqlExpression: :P2_UF
+        }
+    )
 
-        action recalcular-total-valor-unitario-valor (
-            name: Recalcular total
-            action: setValue
-            affectedElements {
-                selectionType: items
-                items: P2_VALOR_TOTAL
-            }
-            execution {
-                sequence: 10
-                fireOnInit: false
-            }
-            settings {
-                type: plsqlExpression
-                itemsToSubmit: P2_QUANTIDADE,P2_VALOR_UNITARIO
-                plsqlExpression: TO_CHAR(ROUND(NVL(:P2_QUANTIDADE, 0) * NVL(:P2_VALOR_UNITARIO, 0), 2))
-            }
-        )
+    pageItem P2_VALOR_EXECUTADO (
+        type: numberField
+        label {
+            label: Valor executado
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @campos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            type: expression
+            plsqlExpression: :P2_VALOR_EXECUTADO
+        }
+        default {
+            type: static
+            staticValue: 0
+        }
+    )
 
+    pageItem P2_VALOR_TOTAL (
+        type: displayOnly
+        label {
+            label: Valor total
+            alignment: left
+        }
+        settings {
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 80
+            region: @campos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            formatMask: FM999G999G990D00
+        }
+        source {
+            type: expression
+            plsqlExpression: ROUND(NVL(:P2_QUANTIDADE, 0) * NVL(:P2_VALOR_UNITARIO, 0), 2)
+        }
+    )
+
+    pageItem P2_VALOR_UNITARIO (
+        type: numberField
+        label {
+            label: Valor unitário
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @campos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            type: expression
+            plsqlExpression: :P2_VALOR_UNITARIO
+        }
     )
 
     button cancelar (
@@ -422,7 +349,6 @@ page 2 (
             templateOptions: #DEFAULT#
         }
         behavior {
-            type: standard
             action: definedByDynamicAction
             executeValidations: false
         }
@@ -442,8 +368,6 @@ page 2 (
             templateOptions: #DEFAULT#
         }
         behavior {
-            type: standard
-            action: submitPage
             warnOnUnsavedChanges: doNotCheck
         }
     )
@@ -461,6 +385,72 @@ page 2 (
 
         action native-cancel-dialog (
             action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction recalcular-total-quantidade (
+        name: Recalcular total pela quantidade
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P2_QUANTIDADE
+        }
+
+        action recalcular-total-quantidade-valor (
+            name: Recalcular total
+            action: setValue
+            settings {
+                type: plsqlExpression
+                plsqlExpression: TO_CHAR(ROUND(NVL(:P2_QUANTIDADE, 0) * NVL(:P2_VALOR_UNITARIO, 0), 2))
+                itemsToSubmit: [
+                    P2_QUANTIDADE
+                    P2_VALOR_UNITARIO
+                ]
+            }
+            affectedElements {
+                selectionType: items
+                items: P2_VALOR_TOTAL
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction recalcular-total-valor-unitario (
+        name: Recalcular total pelo valor unitário
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P2_VALOR_UNITARIO
+        }
+
+        action recalcular-total-valor-unitario-valor (
+            name: Recalcular total
+            action: setValue
+            settings {
+                type: plsqlExpression
+                plsqlExpression: TO_CHAR(ROUND(NVL(:P2_QUANTIDADE, 0) * NVL(:P2_VALOR_UNITARIO, 0), 2))
+                itemsToSubmit: [
+                    P2_QUANTIDADE
+                    P2_VALOR_UNITARIO
+                ]
+            }
+            affectedElements {
+                selectionType: items
+                items: P2_VALOR_TOTAL
+            }
             execution {
                 sequence: 10
                 fireOnInit: false
@@ -508,6 +498,21 @@ page 2 (
         }
     )
 
+    process fechar-dialogo (
+        name: Fechar diálogo
+        type: closeDialog
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 41200000000000000003
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SALVAR
+        }
+    )
+
     process salvar-execucao (
         name: Salvar execucao
         type: executeCode
@@ -523,7 +528,9 @@ page 2 (
                   v_vt  NUMBER := ROUND(v_qtd * v_vu, 2);
                   PROCEDURE reg(p_campo VARCHAR2, p_antes VARCHAR2, p_depois VARCHAR2) IS
                   BEGIN
-                    IF NVL(p_antes, '~') <> NVL(p_depois, '~') THEN
+                    IF (p_antes IS NULL AND p_depois IS NOT NULL)
+                       OR (p_antes IS NOT NULL AND p_depois IS NULL)
+                       OR (p_antes <> p_depois) THEN
                       INSERT INTO historico_alteracoes (pagina, registro, campo, valor_anterior, valor_novo, alterado_por)
                       VALUES ('faf-2021', :P2_ITEM_ID, p_campo, p_antes, p_depois, NVL(v('APP_USER'), USER));
                     END IF;
@@ -564,24 +571,6 @@ page 2 (
         }
         serverSideCondition {
             whenButtonPressed: @salvar
-        }
-    )
-
-    process fechar-dialogo (
-        name: Fechar diálogo
-        type: closeDialog
-        settings {
-            showSuccessMessages: true
-        }
-        execution {
-            sequence: 20
-        }
-        advanced {
-            executionMappingIdentifier: 41200000000000000003
-        }
-        serverSideCondition {
-            type: requestIsContainedInValue
-            value: SALVAR
         }
     )
 

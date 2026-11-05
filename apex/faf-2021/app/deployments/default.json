@@ -1,3 +1,11 @@
 {
-  "app": {}
+  "app" : {
+    "id" : 210042,
+    "sessionStateProtection" : {
+      "allowUrlsCreatedAfter" : "2026-11-05T15:58:02"
+    },
+    "runtime" : {
+      "debugging" : true
+    }
+  }
 }

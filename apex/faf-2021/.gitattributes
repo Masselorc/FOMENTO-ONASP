@@ -1,2 +1,3 @@
 /app/**/*.apx text eol=lf
 /app/**/*.json text eol=lf
+/app/shared-components/static-files/flags/*.svg binary
