@@ -13,6 +13,52 @@ page 2 (
     navigation {
         warnOnUnsavedChanges: false
     }
+    css {
+        inline:
+            ```css
+            .t-Dialog-page,.t-Dialog,.t-Dialog-body,.t-Dialog-footer {background:#182231;color:#e6edf3}
+            .t-Dialog-footer {border-top:1px solid #314154}
+            .t-Dialog-footer .t-ButtonRegion {background:#182231;border-color:#314154}
+            .t-Form-label,.t-Form-fieldContainer--floatingLabel .t-Form-label {color:#b9c7d8}
+            .apex-item-text,.apex-item-textarea,.apex-item-display-only {background:#1d2a3b!important;color:#e6edf3!important;border-color:#495c73!important}
+            .apex-item-text:focus,.apex-item-textarea:focus {outline:2px solid #8ebdff;outline-offset:1px}
+            .t-Region,.t-Region-header,.t-Region-bodyWrap {background:#182231;color:#e6edf3;border-color:#314154}
+            .t-Region-title {color:#8ebdff}
+            .t-Report-report th,.t-Report-report td {background:#182231;color:#e6edf3;border-color:#314154}
+            .t-Report-report th {background:#1d2a3b;color:#c5d2e2}
+            .t-Report-report a,.t-Report-pagination a {color:#8ebdff}
+            .t-Dialog-footer .t-Button {background:#1d2a3b;color:#e6edf3;border:1px solid #495c73}
+            .t-Dialog-footer .t-Button--hot {background:#315b88;color:#fff;border-color:#8ebdff}
+            .t-Form-error,.a-Form-error {color:#ff9b9b}
+            ```
+    }
+    javaScript {
+        fileUrls: #APP_FILES#faf-moeda.js
+        executeWhenPageLoads:
+            ```javascript
+            (function () {
+              const unit = document.getElementById('P2_VALOR_UNITARIO');
+              const executed = document.getElementById('P2_VALOR_EXECUTADO');
+              const quantity = document.getElementById('P2_QUANTIDADE');
+              function updateTotal() {
+                apex.item('P2_VALOR_TOTAL').setValue(fafMoeda.total(quantity.value, unit.value));
+              }
+              [unit, executed].forEach(function (input) {
+                input.addEventListener('input', function () {
+                  const start = input.selectionStart;
+                  const before = input.value.slice(0, start);
+                  input.value = fafMoeda.editar(input.value);
+                  const cursor = fafMoeda.editar(before).length;
+                  input.setSelectionRange(cursor, cursor);
+                  updateTotal();
+                });
+                input.addEventListener('blur', function () { input.value = fafMoeda.finalizar(input.value); updateTotal(); });
+              });
+              quantity.addEventListener('input', updateTotal);
+              updateTotal();
+            }());
+            ```
+    }
 
     region botoes (
         name: Botões
@@ -170,7 +216,7 @@ page 2 (
     )
 
     pageItem P2_OBJETO (
-        type: displayOnly
+        type: textField
         label {
             label: Objeto
             alignment: left
@@ -182,7 +228,11 @@ page 2 (
             alignment: left
         }
         appearance {
-            template: @/optional-floating
+            template: @/required-floating
+        }
+        validation {
+            valueRequired: true
+            maxLength: 200
         }
         source {
             type: expression
@@ -260,7 +310,7 @@ page 2 (
     )
 
     pageItem P2_VALOR_EXECUTADO (
-        type: numberField
+        type: textField
         label {
             label: Valor executado
             alignment: left
@@ -283,7 +333,7 @@ page 2 (
         }
         default {
             type: static
-            staticValue: 0
+            staticValue: 0,00
         }
     )
 
@@ -304,16 +354,15 @@ page 2 (
         }
         appearance {
             template: @/optional-floating
-            formatMask: FM999G999G990D00
         }
         source {
             type: expression
-            plsqlExpression: ROUND(NVL(:P2_QUANTIDADE, 0) * NVL(:P2_VALOR_UNITARIO, 0), 2)
+            plsqlExpression: :P2_VALOR_TOTAL
         }
     )
 
     pageItem P2_VALOR_UNITARIO (
-        type: numberField
+        type: textField
         label {
             label: Valor unitário
             alignment: left
@@ -393,85 +442,25 @@ page 2 (
 
     )
 
-    dynamicAction recalcular-total-quantidade (
-        name: Recalcular total pela quantidade
-        execution {
-            sequence: 10
-        }
-        when {
-            selectionType: items
-            items: P2_QUANTIDADE
-        }
-
-        action recalcular-total-quantidade-valor (
-            name: Recalcular total
-            action: setValue
-            settings {
-                type: plsqlExpression
-                plsqlExpression: TO_CHAR(ROUND(NVL(:P2_QUANTIDADE, 0) * NVL(:P2_VALOR_UNITARIO, 0), 2))
-                itemsToSubmit: [
-                    P2_QUANTIDADE
-                    P2_VALOR_UNITARIO
-                ]
-            }
-            affectedElements {
-                selectionType: items
-                items: P2_VALOR_TOTAL
-            }
-            execution {
-                sequence: 10
-                fireOnInit: false
-            }
-        )
-
-    )
-
-    dynamicAction recalcular-total-valor-unitario (
-        name: Recalcular total pelo valor unitário
-        execution {
-            sequence: 20
-        }
-        when {
-            selectionType: items
-            items: P2_VALOR_UNITARIO
-        }
-
-        action recalcular-total-valor-unitario-valor (
-            name: Recalcular total
-            action: setValue
-            settings {
-                type: plsqlExpression
-                plsqlExpression: TO_CHAR(ROUND(NVL(:P2_QUANTIDADE, 0) * NVL(:P2_VALOR_UNITARIO, 0), 2))
-                itemsToSubmit: [
-                    P2_QUANTIDADE
-                    P2_VALOR_UNITARIO
-                ]
-            }
-            affectedElements {
-                selectionType: items
-                items: P2_VALOR_TOTAL
-            }
-            execution {
-                sequence: 10
-                fireOnInit: false
-            }
-        )
-
-    )
-
     process carregar-item (
         name: Carregar item
         type: executeCode
         source {
             plsqlCode:
                 ```plsql
+                if :P2_ITEM_ID is null then
+                  :P2_QUANTIDADE := 1;
+                  :P2_VALOR_UNITARIO := '0,00';
+                  :P2_VALOR_EXECUTADO := '0,00';
+                  :P2_VALOR_TOTAL := '0,00';
+                else
                 select indice_dados_base,
                        uf,
                        objeto,
                        quantidade,
-                       valor_unitario,
-                       valor_total,
-                       valor_executado,
+                       to_char(valor_unitario, 'FM999G999G999G999G990D00', 'NLS_NUMERIC_CHARACTERS='',.'''),
+                       to_char(valor_total, 'FM999G999G999G999G990D00', 'NLS_NUMERIC_CHARACTERS='',.'''),
+                       to_char(valor_executado, 'FM999G999G999G999G990D00', 'NLS_NUMERIC_CHARACTERS='',.'''),
                        observacao_execucao
                   into :P2_INDICE,
                        :P2_UF,
@@ -483,6 +472,7 @@ page 2 (
                        :P2_OBSERVACAO
                   from faf_2021_itens
                  where item_id = :P2_ITEM_ID;
+                end if;
                 ```
         }
         execution {
@@ -521,41 +511,88 @@ page 2 (
                 ```plsql
                 DECLARE
                   v_row faf_2021_itens%ROWTYPE;
+                  v_id  faf_2021_itens.item_id%TYPE := :P2_ITEM_ID;
                   v_qtd NUMBER := :P2_QUANTIDADE;
-                  v_vu  NUMBER := :P2_VALOR_UNITARIO;
-                  v_ve  NUMBER := NVL(:P2_VALOR_EXECUTADO, 0);
+                  v_vu  NUMBER;
+                  v_ve  NUMBER;
+                  v_obj VARCHAR2(4000) := TRIM(:P2_OBJETO);
                   v_obs VARCHAR2(4000) := TRIM(:P2_OBSERVACAO);
-                  v_vt  NUMBER := ROUND(v_qtd * v_vu, 2);
+                  v_vt  NUMBER;
+                  v_indice NUMBER;
+                  FUNCTION moeda(p_valor VARCHAR2) RETURN NUMBER IS
+                    l_valor VARCHAR2(100) := TRIM(p_valor);
+                  BEGIN
+                    IF l_valor IS NULL OR NOT REGEXP_LIKE(l_valor, '^([0-9]{1,3}(\.[0-9]{3})*|[0-9]+)(,[0-9]{1,2})?$') THEN
+                      raise_application_error(-20012, 'Informe um valor monetário válido e não negativo.');
+                    END IF;
+                    RETURN TO_NUMBER(REPLACE(l_valor, '.', ''), '999999999999999D99', 'NLS_NUMERIC_CHARACTERS='',.''');
+                  END;
                   PROCEDURE reg(p_campo VARCHAR2, p_antes VARCHAR2, p_depois VARCHAR2) IS
                   BEGIN
                     IF (p_antes IS NULL AND p_depois IS NOT NULL)
                        OR (p_antes IS NOT NULL AND p_depois IS NULL)
                        OR (p_antes <> p_depois) THEN
                       INSERT INTO historico_alteracoes (pagina, registro, campo, valor_anterior, valor_novo, alterado_por)
-                      VALUES ('faf-2021', :P2_ITEM_ID, p_campo, p_antes, p_depois, NVL(v('APP_USER'), USER));
+                      VALUES ('faf-2021', v_id, p_campo, p_antes, p_depois, NVL(v('APP_USER'), USER));
                     END IF;
                   END;
                 BEGIN
-                  SELECT * INTO v_row FROM faf_2021_itens WHERE item_id = :P2_ITEM_ID;
-                  IF v_qtd < 0 OR v_vu < 0 OR v_ve < 0 THEN
-                    raise_application_error(-20010, 'Valores nao podem ser negativos.');
+                  v_vu := moeda(:P2_VALOR_UNITARIO);
+                  v_ve := moeda(:P2_VALOR_EXECUTADO);
+                  IF v_qtd IS NULL OR v_qtd < 0 OR v_qtd <> ROUND(v_qtd, 2) THEN
+                    raise_application_error(-20010, 'Informe uma quantidade não negativa com até duas casas decimais.');
+                  END IF;
+                  IF v_obj IS NULL OR LENGTH(v_obj) > 200 THEN
+                    raise_application_error(-20013, 'Informe o objeto com até 200 caracteres.');
                   END IF;
                   IF INSTR(v_obs, '<') > 0 THEN
                     raise_application_error(-20011, 'Observacao nao pode conter HTML.');
                   END IF;
+                  v_vt := ROUND(v_qtd * v_vu, 2);
+                  IF v_qtd > 9999999999999.99 OR v_vu > 9999999999999.99 OR v_ve > 9999999999999.99 OR v_vt > 9999999999999.99 THEN
+                    raise_application_error(-20014, 'O valor excede o limite permitido.');
+                  END IF;
+                  IF v_id IS NULL THEN
+                    IF :P2_UF IS NULL OR INSTR(':AC:AL:AM:AP:BA:CE:DF:ES:GO:MA:MG:MS:MT:PA:PB:PE:PI:PR:RJ:RN:RO:RR:RS:SC:SE:SP:TO:', ':' || :P2_UF || ':') = 0 THEN
+                      raise_application_error(-20015, 'Selecione uma UF válida para o novo item.');
+                    END IF;
+                    v_id := 'faf2021_' || RAWTOHEX(SYS_GUID());
+                    FOR tentativa IN 1..5 LOOP
+                      BEGIN
+                        SELECT NVL(MAX(indice_dados_base), -1) + 1 INTO v_indice FROM faf_2021_itens;
+                        INSERT INTO faf_2021_itens (item_id, indice_dados_base, uf, objeto, quantidade, valor_unitario, valor_total, valor_executado, observacao_execucao, instrumento, atualizado_em)
+                        VALUES (v_id, v_indice, :P2_UF, v_obj, v_qtd, v_vu, v_vt, v_ve, v_obs, 'FAF 2021', SYSTIMESTAMP);
+                        EXIT;
+                      EXCEPTION WHEN DUP_VAL_ON_INDEX THEN
+                        IF tentativa = 5 THEN RAISE; END IF;
+                      END;
+                    END LOOP;
+                    reg('inclusao', NULL, 'Item incluído na UF ' || :P2_UF);
+                    reg('objeto', NULL, v_obj);
+                    reg('quantidade', NULL, TO_CHAR(v_qtd));
+                    reg('valor_unitario', NULL, TO_CHAR(v_vu));
+                    reg('valor_total', NULL, TO_CHAR(v_vt));
+                    reg('valor_executado', NULL, TO_CHAR(v_ve));
+                    reg('observacao_execucao', NULL, v_obs);
+                    :P2_ITEM_ID := v_id;
+                  ELSE
+                  SELECT * INTO v_row FROM faf_2021_itens WHERE item_id = v_id FOR UPDATE;
                   UPDATE faf_2021_itens
-                     SET quantidade = v_qtd,
+                     SET objeto = v_obj,
+                         quantidade = v_qtd,
                          valor_unitario = v_vu,
                          valor_total = v_vt,
                          valor_executado = v_ve,
                          observacao_execucao = v_obs,
                          atualizado_em = SYSTIMESTAMP
-                   WHERE item_id = :P2_ITEM_ID;
+                   WHERE item_id = v_id;
+                  reg('objeto', v_row.objeto, v_obj);
                   reg('quantidade', TO_CHAR(v_row.quantidade), TO_CHAR(v_qtd));
                   reg('valor_unitario', TO_CHAR(v_row.valor_unitario), TO_CHAR(v_vu));
                   reg('valor_total', TO_CHAR(v_row.valor_total), TO_CHAR(v_vt));
                   reg('valor_executado', TO_CHAR(v_row.valor_executado), TO_CHAR(v_ve));
                   reg('observacao_execucao', v_row.observacao_execucao, v_obs);
+                  END IF;
                 END;
                 ```
         }
@@ -564,7 +601,7 @@ page 2 (
             point: afterSubmit
         }
         successMessage {
-            successMessage: Item atualizado com sucesso.
+            successMessage: Item salvo com sucesso.
         }
         advanced {
             executionMappingIdentifier: 41200000000000000002

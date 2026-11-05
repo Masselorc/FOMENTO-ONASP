@@ -8,21 +8,20 @@ Pacote para importação no App Builder (arrastar `faf-2021.zip`).
 - CSV de conferência: `faf2021_conferencia.csv`
 - Validação: `apex validate -input app` (SQLcl 26.3, APEXlang 26.2.0+3479)
 
-## Ordem obrigatória
+## Atenção ao script de banco
 
-1. Rodar `01_faf2021_schema_dados.sql` no SQL Workshop (cria `FAF_2021_ITENS` e
-   `HISTORICO_ALTERACOES` e carrega os 148 itens).
-2. Só depois importar `faf-2021.zip` no App Builder.
-
-O app referencia as duas tabelas no schema de parsing; importar antes de criar as
-tabelas deixa as páginas quebradas em tempo de execução.
+`01_faf2021_schema_dados.sql` contém `DROP TABLE` para `FAF_2021_ITENS` e
+`HISTORICO_ALTERACOES`. **Não execute esse script no banco existente:** ele
+apagaria as tabelas e seus dados. A instalação inicial em outro ambiente exige
+revisão e autorização específicas. Quando as tabelas já existem no esquema de
+parsing, a importação do aplicativo não exige reexecutar esse script.
 
 
 ## Páginas
 
 | Página | Nome | Alias | Observação |
 |---|---|---|---|
-| 1 | Itens FAF 2021 | ITENS | Interactive Report sobre `FAF_2021_ITENS`, link de edição por linha |
+| 1 | Itens FAF 2021 | ITENS | Painel em conteúdo dinâmico e JavaScript, com indicadores, filtros e ações por item |
 | 2 | Editar Item | EDITAR | Diálogo modal: campos, histórico e processos |
 
 Páginas 0 (global) e 9999 (login) vêm do esqueleto gerado pelo SQLcl e são de infraestrutura.
@@ -43,11 +42,7 @@ Páginas 0 (global) e 9999 (login) vêm do esqueleto gerado pelo SQLcl e são de
    acusa `DUPLICATED_COMPONENT`.
 5. **Slots do tema universal 26.x:** página normal usa `body`; região de página normal usa
    `body`; página modal usa `contentBody`, `dialogFooter`; item dentro de região usa `regionBody`.
-6. **Link de edição** usa o atributo nativo de região `link { linkColumn: customTarget ... linkIcon }`
-   (coluna de link do Interactive Report), e não uma `column` de tipo `link`.
-7. **`compatibilityMode`:** o schema desta versão do SQLcl aceita no máximo `26.1`;
-   `26.2` é rejeitado (`LOV_NOT_FOUND`).
-8. Foram removidos do esqueleto o grupo de páginas, o build option e o esquema de
+6. Foram removidos do esqueleto o grupo de páginas, o build option e o esquema de
    autorização (`return true`) não utilizados, para o app importado não carregar
    componentes mortos nem autorização que sempre passa.
 
@@ -59,3 +54,7 @@ exit" | & "C:\Users\Marcelo-MJ\sqlcl\bin\sql.exe" /nolog
 ```
 
 O comando `apex validate` funciona offline: não exige conexão com banco.
+O SQLcl pode retornar código 0 mesmo quando imprime erros; confirme também a
+mensagem `Validação bem-sucedida.`. A cópia de trabalho 200770 compartilha as
+tabelas com o aplicativo principal 210042: testes de gravação devem preservar
+e restaurar os dados e não constituem um banco isolado.

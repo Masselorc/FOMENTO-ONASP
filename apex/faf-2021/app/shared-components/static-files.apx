@@ -1,3 +1,8 @@
+file "faf-moeda.js" (
+    mimeType: application/javascript
+    charSet: utf-8
+)
+
 file "flags/ac.svg" (
     mimeType: image/svg+xml
     charSet: utf-8

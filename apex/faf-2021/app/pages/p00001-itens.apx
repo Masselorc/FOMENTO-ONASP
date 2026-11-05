@@ -24,6 +24,15 @@ page 1 (
             .faf-card small {color:#66778a}
             .faf-filters {display:flex;gap:10px;align-items:end;flex-wrap:wrap}
             .faf-filters label {display:grid;gap:4px;font-weight:600;flex:1;min-width:150px}
+            .faf-filter-dropdowns,.faf-uf-filtros {margin-top:14px}
+            .faf-uf-label {display:block;font-weight:600;margin-bottom:8px}
+            .faf-uf-buttons {display:flex;flex-wrap:wrap;gap:6px}
+            .faf .uf-filter {display:inline-flex;align-items:center;min-height:36px;padding:6px 9px;font-size:.85rem;background:#1d2a3b;border:1px solid #495c73;color:#e6edf3}
+            .faf .uf-filter[aria-pressed="true"] {border-color:#8ebdff;background:#315b88;color:#fff;box-shadow:0 0 0 1px #8ebdff}
+            .faf .item-actions {display:flex;align-items:center;gap:5px;white-space:nowrap}
+            .faf .action-mini {display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:30px;padding:4px;border-radius:5px;text-decoration:none}
+            .faf .action-mini:disabled {opacity:.45;cursor:not-allowed}
+            .faf .action-add {margin-left:5px;color:#6ee7b7}
             .faf input,.faf select,.faf button {font:inherit;padding:8px;border:1px solid #b7c6d5;border-radius:6px;background:#fff;color:#24344a}
             .faf button {cursor:pointer}.faf details {margin-top:12px}.faf summary {cursor:pointer;font-weight:600}
             .faf-summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -56,6 +65,11 @@ page 1 (
             .faf a {color:#8ebdff}.faf .badge {background:#253c54;color:#b9d6fb}
             .faf .bar {background:#314154}.faf .bar i {background:#087b63}
             .faf :focus-visible {outline:3px solid #8ebdff;outline-offset:2px}
+            .ui-dialog.ui-dialog--apex {background:#182231;color:#e6edf3;border:1px solid #495c73;border-radius:10px}
+            .ui-dialog.ui-dialog--apex .ui-dialog-titlebar {background:#1d2a3b;color:#e6edf3;border-bottom:1px solid #314154}
+            .ui-dialog.ui-dialog--apex .ui-dialog-titlebar-close {background:#314154;color:#e6edf3;border-color:#495c73}
+            .ui-dialog.ui-dialog--apex .ui-dialog-content,.ui-dialog.ui-dialog--apex .ui-dialog-buttonpane {background:#182231;color:#e6edf3;border-color:#314154}
+            .ui-dialog.ui-dialog--apex .ui-dialog-buttonpane button {background:#315b88;color:#fff;border:1px solid #8ebdff}
             @media(max-width:900px){.faf-grid,.faf-summary,#faf-detail-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
             @media(max-width:550px){.faf-grid,.faf-summary,#faf-detail-kpis{grid-template-columns:1fr}.faf-intro{display:block}.faf-brand img{width:64px;height:auto}.faf-brand h1{font-size:1.1rem}}
             ```
@@ -68,7 +82,7 @@ page 1 (
               const $=id=>root.querySelector('#'+id);
               const names={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
               const regions=[['AC','AP','AM','PA','RO','RR','TO'],['AL','BA','CE','MA','PB','PE','PI','RN','SE'],['DF','GO','MT','MS'],['ES','MG','RJ','SP'],['PR','RS','SC']];
-              let items=Array.from(root.querySelectorAll('[data-faf-item]')).map(el=>{const d=el.dataset,n=k=>Number(d[k]||0);return {uf:d.uf,objeto:d.objeto,qtd:n('qtd'),unit:n('unit'),total:n('total'),exec:n('exec'),url:d.url}});
+              let items=Array.from(root.querySelectorAll('[data-faf-item]')).map(el=>{const d=el.dataset,n=k=>Number(d[k]||0);return {id:d.id,uf:d.uf,objeto:d.objeto,qtd:n('qtd'),unit:n('unit'),total:n('total'),exec:n('exec'),blocked:n('blocked'),url:d.url}});
               let currentUf='';
               const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v), number=v=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(v), pct=v=>number(v)+'%';
               const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -78,17 +92,19 @@ page 1 (
               const card=(label,value,desc,icon,tone)=>'<div class="faf-card '+esc(tone||'')+'"><div><span class="fa '+esc(icon||'fa-info-circle')+'" aria-hidden="true"></span>'+esc(label)+'</div><strong>'+esc(value)+'</strong><small>'+esc(desc||'')+'</small></div>';
               const flag=uf=>names[uf]?'<img class="flag" src="'+esc(root.dataset.files+'flags/'+uf.toLowerCase()+'.svg')+'" alt="Bandeira '+esc(uf)+'">':'';
               const badges=i=>{const p=percentage(i),s=i.total-i.exec,b=[];if(i.exec<=0)b.push('Sem execução');else if(p<50)b.push('Execução baixa');else if(p>=100&&i.exec<=i.total+.01)b.push('Execução integral');if(s>100000||(i.total>0&&s>i.total*.5))b.push('Saldo alto');if(i.exec-i.total>.01)b.push('Acima do previsto');return (b.length?b:['Sem alerta crítico']).map(x=>'<span class="badge">'+esc(x)+'</span>').join('')};
-              function row(i,detail){const p=percentage(i);return (detail?'<tr>':'<tr tabindex="0" data-uf="'+esc(i.uf)+'">')+(detail?'':'<td><button type="button" class="uf-link" data-uf="'+esc(i.uf)+'">'+flag(i.uf)+esc(i.uf)+'</button></td>')+'<td>'+esc(i.objeto)+'</td><td class="number">'+number(i.qtd)+'</td><td class="number">'+money(i.unit)+'</td><td class="number">'+money(i.total)+'</td><td class="number">'+money(i.exec)+'</td><td class="number">'+money(i.total-i.exec)+'</td><td><div class="bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i><span>'+pct(p)+'</span></div></td>'+(detail?'<td>'+badges(i)+'</td>':'')+'<td><a data-faf-edit="1" href="'+esc(i.url)+'">Editar</a></td></tr>'}
-              function renderGlobal(){const all=summary(items);$('faf-counts').textContent=all.ufs+' UFs · '+all.count+' itens';$('faf-kpis').innerHTML=card('UFs atendidas',number(all.ufs),'Unidades federativas com FAF','fa-map-marker','success')+card('Itens',number(all.count),'Itens cadastrados na base','fa-list')+card('Valor previsto',money(all.total),'Total pactuado','fa-university')+card('Valor executado',money(all.exec),'Execução registrada','fa-check-circle','success')+card('Execução',pct(all.pct),'Executado / previsto','fa-line-chart','info')+card('Saldo a executar',money(all.saldo),'Valor ainda não executado','fa-briefcase','warning');const selected=$('faf-uf').value;$('faf-uf').innerHTML='<option value="">Todas</option>';[...new Set(items.map(i=>i.uf).filter(Boolean))].sort().forEach(uf=>{const o=document.createElement('option');o.value=uf;o.textContent=uf+' - '+(names[uf]||uf);$('faf-uf').appendChild(o)});$('faf-uf').value=selected}
+              function row(i,detail){const p=percentage(i),blocked=Number(i.blocked)!==0;return (detail?'<tr>':'<tr tabindex="0" data-uf="'+esc(i.uf)+'">')+(detail?'':'<td><button type="button" class="uf-link" data-uf="'+esc(i.uf)+'">'+flag(i.uf)+esc(i.uf)+'</button></td>')+'<td>'+esc(i.objeto)+'</td><td class="number">'+number(i.qtd)+'</td><td class="number">'+money(i.unit)+'</td><td class="number">'+money(i.total)+'</td><td class="number">'+money(i.exec)+'</td><td class="number">'+money(i.total-i.exec)+'</td><td><div class="bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i><span>'+pct(p)+'</span></div></td>'+(detail?'<td>'+badges(i)+'</td>':'')+'<td><div class="item-actions"><a class="action-mini" data-faf-edit="1" href="'+esc(i.url)+'" title="Editar item" aria-label="Editar '+esc(i.objeto)+'"><span class="fa fa-pencil" aria-hidden="true"></span></a><button type="button" class="action-mini" data-faf-delete="'+esc(i.id)+'" title="'+(blocked?'Item possui execução financeira':'Excluir item')+'" aria-label="Excluir '+esc(i.objeto)+'" '+(blocked?'disabled':'')+'><span class="fa fa-trash" aria-hidden="true"></span></button></div></td></tr>'}
+              function syncUfButtons(){const selected=$('faf-uf').value;$('faf-uf-buttons').querySelectorAll('[data-faf-filter-uf]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.fafFilterUf===selected)))}
+              function renderGlobal(){const all=summary(items);$('faf-counts').textContent=all.ufs+' UFs · '+all.count+' itens';$('faf-kpis').innerHTML=card('UFs atendidas',number(all.ufs),'Unidades federativas com FAF','fa-map-marker','success')+card('Itens',number(all.count),'Itens cadastrados na base','fa-list')+card('Valor previsto',money(all.total),'Total pactuado','fa-university')+card('Valor executado',money(all.exec),'Execução registrada','fa-check-circle','success')+card('Execução',pct(all.pct),'Executado / previsto','fa-line-chart','info')+card('Saldo a executar',money(all.saldo),'Valor ainda não executado','fa-briefcase','warning');const selected=$('faf-uf').value;$('faf-uf').innerHTML='<option value="">Todas</option>';$('faf-uf-buttons').innerHTML='<button type="button" class="uf-filter" data-faf-filter-uf="">Todas</button>';Object.keys(names).sort().forEach(uf=>{const o=document.createElement('option');o.value=uf;o.textContent=uf+' - '+names[uf];$('faf-uf').appendChild(o);const b=document.createElement('button');b.type='button';b.className='uf-filter';b.dataset.fafFilterUf=uf;b.setAttribute('aria-label',names[uf]+' ('+uf+')');b.innerHTML=flag(uf)+esc(uf);$('faf-uf-buttons').appendChild(b)});$('faf-uf').value=selected;syncUfButtons()}
               function matches(i,s){const p=percentage(i),saldo=i.total-i.exec;return !s||(s==='sem'&&i.exec<=0)||(s==='baixa'&&p>0&&p<50)||(s==='integral'&&p>=100&&i.exec<=i.total+.01)||(s==='saldo'&&(saldo>100000||(i.total>0&&saldo>i.total*.5)))||(s==='acima'&&i.exec-i.total>.01)}
-              function update(){const q=norm($('faf-busca').value),uf=$('faf-uf').value,s=$('faf-sinal').value,sort=$('faf-ordem').value;const a=items.filter(i=>(!uf||i.uf===uf)&&matches(i,s)&&norm(i.uf+' '+(names[i.uf]||'')+' '+i.objeto).includes(q));const alpha=(a,b)=>(names[a.uf]||a.uf).localeCompare(names[b.uf]||b.uf,'pt-BR')||a.objeto.localeCompare(b.objeto,'pt-BR');a.sort((a,b)=>{let v=0;if(sort==='regiao')v=regions.findIndex(r=>r.includes(a.uf))-regions.findIndex(r=>r.includes(b.uf));if(sort==='desc')v=percentage(b)-percentage(a);if(sort==='asc')v=percentage(a)-percentage(b);if(sort==='valor')v=b.total-a.total;return v||alpha(a,b)});const t=summary(a);$('faf-resumo').innerHTML=card('Itens filtrados',number(t.count),'','fa-filter')+card('Valor previsto',money(t.total),'','fa-university')+card('Valor executado',money(t.exec),'','fa-check-circle')+card('Execução',pct(t.pct),'','fa-line-chart');$('faf-rows').innerHTML=a.map(i=>row(i,false)).join('')||'<tr><td colspan="9">Nenhum item FAF 2021 localizado para os filtros selecionados.</td></tr>'}
+              function update(){const q=norm($('faf-busca').value),uf=$('faf-uf').value,s=$('faf-sinal').value,sort=$('faf-ordem').value;syncUfButtons();$('faf-add').hidden=!uf;const a=items.filter(i=>(!uf||i.uf===uf)&&matches(i,s)&&norm(i.uf+' '+(names[i.uf]||'')+' '+i.objeto).includes(q));const alpha=(a,b)=>(names[a.uf]||a.uf).localeCompare(names[b.uf]||b.uf,'pt-BR')||a.objeto.localeCompare(b.objeto,'pt-BR');a.sort((a,b)=>{let v=0;if(sort==='regiao')v=regions.findIndex(r=>r.includes(a.uf))-regions.findIndex(r=>r.includes(b.uf));if(sort==='desc')v=percentage(b)-percentage(a);if(sort==='asc')v=percentage(a)-percentage(b);if(sort==='valor')v=b.total-a.total;return v||alpha(a,b)});const t=summary(a);$('faf-resumo').innerHTML=card('Itens filtrados',number(t.count),'','fa-filter')+card('Valor previsto',money(t.total),'','fa-university')+card('Valor executado',money(t.exec),'','fa-check-circle')+card('Execução',pct(t.pct),'','fa-line-chart');$('faf-rows').innerHTML=a.map(i=>row(i,false)).join('')||'<tr><td colspan="9">Nenhum item FAF 2021 localizado para os filtros selecionados.</td></tr>'}
               function detail(uf){currentUf=uf;const a=items.filter(i=>i.uf===uf),t=summary(a);$('faf-main').hidden=true;$('faf-detail').hidden=false;$('faf-detail-title').textContent=(names[uf]||uf)+' ('+uf+')';$('faf-detail-meta').textContent=t.count+' item(ns) · '+pct(t.pct)+' executado';$('faf-detail-kpis').innerHTML=card('Valor previsto',money(t.total),'Total FAF da UF','fa-university')+card('Valor executado',money(t.exec),'Execução registrada','fa-check-circle','success')+card('Saldo a executar',money(t.saldo),'Previsto menos executado','fa-briefcase','warning')+card('Execução',pct(t.pct),t.count+' item(ns)','fa-line-chart','info');$('faf-detail-rows').innerHTML=a.map(i=>row(i,true)).join('');$('faf-detail-title').focus()}
               ['faf-busca','faf-uf','faf-sinal','faf-ordem'].forEach(id=>$(id).addEventListener(id==='faf-busca'?'input':'change',update));
               $('faf-clear').addEventListener('click',()=>{$('faf-busca').value='';$('faf-uf').value='';$('faf-sinal').value='';$('faf-ordem').value='alfabetica';update()});
-              root.addEventListener('click',e=>{const link=e.target.closest('[data-faf-edit]');if(link){e.preventDefault();apex.navigation.dialog(link.getAttribute('href'),{title:'Editar Item',modal:true,resizable:false},'t-Dialog-page--standard','#faf-dashboard');return}const b=e.target.closest('[data-uf]');if(b)detail(b.dataset.uf)});
+              function refresh(){apex.server.process('ATUALIZAR_ITENS',{}, {dataType:'json'}).done(function(result){items=result.items;renderGlobal();update();if(currentUf)detail(currentUf)}).fail(function(){apex.message.alert('Não foi possível atualizar os dados. Recarregue a página para consultar os valores atuais.')})}
+              root.addEventListener('click',e=>{const filter=e.target.closest('[data-faf-filter-uf]');if(filter){$('faf-uf').value=filter.dataset.fafFilterUf;update();return}const add=e.target.closest('[data-faf-add]');if(add){const uf=currentUf||$('faf-uf').value;apex.server.process('URL_NOVO_ITEM',{x01:uf},{dataType:'json'}).done(result=>apex.navigation.dialog(result.url,{title:'Incluir item em '+uf,modal:true,resizable:false},'t-Dialog-page--standard','#faf-dashboard')).fail(()=>apex.message.alert('Não foi possível abrir o formulário de inclusão.'));return}const del=e.target.closest('[data-faf-delete]');if(del){const item=items.find(i=>i.id===del.dataset.fafDelete);if(!item)return;apex.message.confirm('Excluir o item "'+item.objeto+'" de '+item.uf+'? A operação será registrada no histórico.',ok=>{if(!ok)return;apex.server.process('EXCLUIR_ITEM',{x01:item.id},{dataType:'json'}).done(result=>{if(result.ok){refresh();apex.message.showPageSuccess('Item excluído.')}else apex.message.alert(result.message)}).fail(()=>apex.message.alert('Não foi possível excluir o item. Atualize a página e tente novamente.'))});return}const link=e.target.closest('[data-faf-edit]');if(link){e.preventDefault();apex.navigation.dialog(link.getAttribute('href'),{title:'Editar Item',modal:true,resizable:false},'t-Dialog-page--standard','#faf-dashboard');return}const b=e.target.closest('[data-uf]');if(b)detail(b.dataset.uf)});
               root.addEventListener('keydown',e=>{if(e.target.tagName==='TR'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();detail(e.target.dataset.uf)}});
               $('faf-back').addEventListener('click',()=>{currentUf='';$('faf-detail').hidden=true;$('faf-main').hidden=false;$('faf-busca').focus()});
-              apex.jQuery(root).on('apexafterclosedialog',function(event,data){if(!data||String(data.dialogPageId)!=='2')return;apex.server.process('ATUALIZAR_ITENS',{}, {dataType:'json'}).done(function(result){items=result.items;renderGlobal();update();if(currentUf)detail(currentUf)}).fail(function(){apex.message.alert('Não foi possível atualizar os dados. Recarregue a página para consultar os valores atuais.')})});
+              apex.jQuery(root).on('apexafterclosedialog',function(event,data){if(!data||String(data.dialogPageId)!=='2')return;refresh()});
               renderGlobal();update();
             }());
             ```
@@ -102,14 +118,16 @@ page 1 (
                 begin
                   apex_json.open_object;
                   apex_json.open_array('items');
-                  for r in (select item_id, uf, objeto, quantidade, valor_unitario, valor_total, valor_executado from faf_2021_itens order by indice_dados_base) loop
+                  for r in (select i.item_id, i.uf, i.objeto, i.quantidade, i.valor_unitario, i.valor_total, i.valor_executado, case when i.valor_executado > 0 or exists (select 1 from historico_alteracoes h where h.pagina='faf-2021' and h.registro=i.item_id and h.campo='valor_executado' and regexp_like(h.valor_anterior || h.valor_novo, '[1-9]')) then 1 else 0 end blocked from faf_2021_itens i order by i.indice_dados_base) loop
                     apex_json.open_object;
+                    apex_json.write('id', r.item_id);
                     apex_json.write('uf', r.uf);
                     apex_json.write('objeto', r.objeto);
                     apex_json.write('qtd', nvl(r.quantidade, 0));
                     apex_json.write('unit', nvl(r.valor_unitario, 0));
                     apex_json.write('total', nvl(r.valor_total, 0));
                     apex_json.write('exec', nvl(r.valor_executado, 0));
+                    apex_json.write('blocked', r.blocked);
                     apex_json.write('url', apex_page.get_url(p_page => 2, p_items => 'P2_ITEM_ID', p_values => r.item_id, p_plain_url => true));
                     apex_json.close_object;
                   end loop;
@@ -121,6 +139,90 @@ page 1 (
         execution {
             sequence: 10
             point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 41200000000000000010
+        }
+    )
+
+    process url-novo-item (
+        name: URL_NOVO_ITEM
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  l_uf varchar2(2) := upper(apex_application.g_x01);
+                begin
+                  if instr(':AC:AL:AM:AP:BA:CE:DF:ES:GO:MA:MG:MS:MT:PA:PB:PE:PI:PR:RJ:RN:RO:RR:RS:SC:SE:SP:TO:', ':' || l_uf || ':') = 0 or l_uf is null then
+                    raise_application_error(-20020, 'Selecione uma UF válida.');
+                  end if;
+                  apex_json.open_object;
+                  apex_json.write('url', apex_page.get_url(p_page => 2, p_clear_cache => '2', p_items => 'P2_UF', p_values => l_uf, p_plain_url => true));
+                  apex_json.close_object;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 41200000000000000011
+        }
+    )
+
+    process excluir-item (
+        name: EXCLUIR_ITEM
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  l_item faf_2021_itens%rowtype;
+                  l_historico number;
+                  l_reversao varchar2(4000);
+                begin
+                  select * into l_item from faf_2021_itens where item_id = apex_application.g_x01 for update;
+                  select count(*) into l_historico from historico_alteracoes
+                   where pagina = 'faf-2021' and registro = l_item.item_id and campo = 'valor_executado'
+                     and regexp_like(valor_anterior || valor_novo, '[1-9]');
+                  apex_json.open_object;
+                  if l_item.valor_executado > 0 or l_historico > 0 then
+                    apex_json.write('ok', false);
+                    apex_json.write('message', 'Este item possui execução financeira e não pode ser excluído.');
+                  else
+                    select json_object('item_id' value item_id, 'indice_dados_base' value indice_dados_base,
+                      'uf' value uf, 'objeto' value objeto, 'quantidade' value quantidade,
+                      'valor_unitario' value valor_unitario, 'valor_total' value valor_total,
+                      'valor_executado' value valor_executado, 'observacao_execucao' value observacao_execucao,
+                      'instrumento' value instrumento, 'atualizado_em' value to_char(atualizado_em, 'YYYY-MM-DD"T"HH24:MI:SS.FF TZH:TZM'),
+                      'criado_em' value to_char(criado_em, 'YYYY-MM-DD"T"HH24:MI:SS.FF TZH:TZM') returning varchar2(4000))
+                      into l_reversao from faf_2021_itens where item_id = l_item.item_id;
+                    insert into historico_alteracoes (pagina, registro, campo, valor_anterior, valor_novo, alterado_por)
+                    values ('faf-2021', l_item.item_id, 'exclusao', l_reversao, null, nvl(v('APP_USER'), user));
+                    delete from faf_2021_itens where item_id = l_item.item_id and valor_executado = 0;
+                    if sql%rowcount <> 1 then
+                      raise_application_error(-20021, 'Item não excluído; os dados foram alterados.');
+                    end if;
+                    apex_json.write('ok', true);
+                  end if;
+                  apex_json.close_object;
+                exception
+                  when no_data_found then
+                    apex_json.open_object;
+                    apex_json.write('ok', false);
+                    apex_json.write('message', 'O item não foi encontrado. Atualize a página.');
+                    apex_json.close_object;
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 41200000000000000012
         }
     )
 
@@ -142,15 +244,15 @@ page 1 (
                   <section class="faf-intro"><div><div class="eyebrow">Repasses FUNPEN</div><h2>FAF 2021</h2><p>Fundo a Fundo por UF e item pactuado</p></div><strong id="faf-counts"></strong></section>
                   <section id="faf-kpis" class="faf-grid" aria-label="Indicadores FAF 2021"></section>
                   <section class="faf-panel" aria-label="Filtros FAF 2021"><div class="faf-filters"><label>Buscar por UF ou objeto<input id="faf-busca" type="search" placeholder="Buscar por UF ou objeto..."></label><button type="button" id="faf-clear">Limpar</button></div>
-                  <details><summary>Mais filtros — UF · Sinal de gestão · Ordenação</summary><div class="faf-filters">
+                  <div class="faf-filters faf-filter-dropdowns">
                   <label>UF<select id="faf-uf"><option value="">Todas</option></select></label>
                   <label>Sinal de gestão<select id="faf-sinal"><option value="">Todos</option><option value="sem">Sem execução</option><option value="baixa">Execução baixa</option><option value="integral">Execução integral</option><option value="saldo">Saldo a executar alto</option><option value="acima">Execução acima do previsto</option></select></label>
-                  <label>Ordenar por<select id="faf-ordem"><option value="alfabetica">Ordem alfabética</option><option value="regiao">Regiões</option><option value="desc">Execução: maior para menor</option><option value="asc">Execução: menor para maior</option><option value="valor">Valor previsto: maior para menor</option></select></label></div></details></section>
+                  <label>Ordenar por<select id="faf-ordem"><option value="alfabetica">Ordem alfabética</option><option value="regiao">Regiões</option><option value="desc">Execução: maior para menor</option><option value="asc">Execução: menor para maior</option><option value="valor">Valor previsto: maior para menor</option></select></label></div><div class="faf-uf-filtros" role="group" aria-label="Filtrar por unidade federativa"><span class="faf-uf-label">Unidades federativas</span><div id="faf-uf-buttons" class="faf-uf-buttons"></div></div></section>
                   <section class="faf-panel"><h3>Resumo da seleção</h3><div id="faf-resumo" class="faf-summary" aria-live="polite"></div></section>
-                  <section class="faf-panel"><div class="eyebrow">Itens</div><h2>Carteira FAF 2021</h2><p>Selecione a UF para abrir o detalhe.</p><div class="faf-table-wrap"><table><thead><tr><th>UF</th><th>Objeto</th><th>Qtd.</th><th>Valor unit.</th><th>Previsto</th><th>Executado</th><th>Saldo</th><th>%</th><th>Ações</th></tr></thead><tbody id="faf-rows"></tbody></table></div></section></div>
-                  <div id="faf-detail" hidden><button id="faf-back" type="button">Voltar para FAF 2021</button><section class="faf-intro"><div><div class="eyebrow">Fundo a Fundo 2021</div><h2 id="faf-detail-title" tabindex="-1"></h2><p id="faf-detail-meta"></p></div></section><section id="faf-detail-kpis" class="faf-grid" aria-label="Resumo FAF por UF"></section><section class="faf-panel"><div class="eyebrow">Itens</div><h2>Plano FAF 2021 da UF</h2><div class="faf-table-wrap"><table><thead><tr><th>Objeto</th><th>Qtd.</th><th>Valor unit.</th><th>Previsto</th><th>Executado</th><th>Saldo</th><th>%</th><th>Sinais</th><th>Ações</th></tr></thead><tbody id="faf-detail-rows"></tbody></table></div></section></div>~');
-                  for r in (select item_id, uf, objeto, quantidade, valor_unitario, valor_total, valor_executado from faf_2021_itens order by indice_dados_base) loop
-                    sys.htp.p('<span hidden data-faf-item="1" data-uf="' || apex_escape.html_attribute(r.uf) ||
+                  <section class="faf-panel"><div class="eyebrow">Itens</div><h2>Carteira FAF 2021</h2><p>Selecione uma UF para incluir itens; itens com execução financeira não podem ser excluídos.</p><div class="faf-table-wrap"><table><thead><tr><th>UF</th><th>Objeto</th><th>Qtd.</th><th>Valor unit.</th><th>Previsto</th><th>Executado</th><th>Saldo</th><th>%</th><th>Ações <button hidden id="faf-add" type="button" class="action-mini action-add" data-faf-add="1" title="Incluir item na UF selecionada" aria-label="Incluir item na UF selecionada"><span class="fa fa-plus" aria-hidden="true"></span></button></th></tr></thead><tbody id="faf-rows"></tbody></table></div></section></div>
+                  <div id="faf-detail" hidden><button id="faf-back" type="button">Voltar para FAF 2021</button><section class="faf-intro"><div><div class="eyebrow">Fundo a Fundo 2021</div><h2 id="faf-detail-title" tabindex="-1"></h2><p id="faf-detail-meta"></p></div></section><section id="faf-detail-kpis" class="faf-grid" aria-label="Resumo FAF por UF"></section><section class="faf-panel"><div class="eyebrow">Itens</div><h2>Plano FAF 2021 da UF</h2><div class="faf-table-wrap"><table><thead><tr><th>Objeto</th><th>Qtd.</th><th>Valor unit.</th><th>Previsto</th><th>Executado</th><th>Saldo</th><th>%</th><th>Sinais</th><th>Ações <button type="button" class="action-mini action-add" data-faf-add="1" title="Incluir item nesta UF" aria-label="Incluir item nesta UF"><span class="fa fa-plus" aria-hidden="true"></span></button></th></tr></thead><tbody id="faf-detail-rows"></tbody></table></div></section></div>~');
+                  for r in (select i.item_id, i.uf, i.objeto, i.quantidade, i.valor_unitario, i.valor_total, i.valor_executado, case when i.valor_executado > 0 or exists (select 1 from historico_alteracoes h where h.pagina='faf-2021' and h.registro=i.item_id and h.campo='valor_executado' and regexp_like(h.valor_anterior || h.valor_novo, '[1-9]')) then 1 else 0 end blocked from faf_2021_itens i order by i.indice_dados_base) loop
+                    sys.htp.p('<span hidden data-faf-item="1" data-id="' || apex_escape.html_attribute(r.item_id) || '" data-blocked="' || r.blocked || '" data-uf="' || apex_escape.html_attribute(r.uf) ||
                       '" data-objeto="' || apex_escape.html_attribute(r.objeto) ||
                       '" data-qtd="' || num(r.quantidade) || '" data-unit="' || num(r.valor_unitario) ||
                       '" data-total="' || num(r.valor_total) || '" data-exec="' || num(r.valor_executado) ||
