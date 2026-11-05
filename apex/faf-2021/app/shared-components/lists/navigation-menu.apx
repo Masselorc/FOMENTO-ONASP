@@ -1,0 +1,20 @@
+list navigation-menu (
+    name: Navigation Menu
+
+    entry home (
+        label: Itens FAF 2021
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+)
+

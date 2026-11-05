@@ -1,0 +1,588 @@
+page 2 (
+    name: Editar Item
+    alias: EDITAR
+    title: Editar Item
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        resizable: false
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+
+    region campos (
+        name: Dados do item
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region historico (
+        name: Histórico
+        title: Histórico de alterações
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select campo,
+                       valor_anterior,
+                       valor_novo,
+                       alterado_em,
+                       alterado_por
+                  from historico_alteracoes
+                 where pagina = 'faf-2021'
+                   and registro = :P2_ITEM_ID
+                 order by alterado_em desc
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        messages {
+            whenNoDataFound: Nenhuma alteração registrada.
+        }
+
+        column CAMPO (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Campo
+            }
+            layout {
+                sequence: 1
+            }
+        )
+
+        column VALOR_ANTERIOR (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Valor anterior
+            }
+            layout {
+                sequence: 2
+            }
+        )
+
+        column VALOR_NOVO (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Valor novo
+            }
+            layout {
+                sequence: 3
+            }
+        )
+
+        column ALTERADO_EM (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Alterado em
+            }
+            layout {
+                sequence: 4
+            }
+        )
+
+        column ALTERADO_POR (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Alterado por
+            }
+            layout {
+                sequence: 5
+            }
+        )
+
+    )
+
+    region botoes (
+        name: Botões
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P2_ITEM_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @campos
+            slot: regionBody
+        }
+        source {
+            used: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P2_INDICE (
+        type: displayOnly
+        label {
+            label: Índice
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @campos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+        }
+        source {
+            type: expression
+            language: plsql
+            plsqlExpression: :P2_INDICE
+        }
+    )
+
+    pageItem P2_UF (
+        type: displayOnly
+        label {
+            label: UF
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @campos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+        }
+        source {
+            type: expression
+            language: plsql
+            plsqlExpression: :P2_UF
+        }
+    )
+
+    pageItem P2_OBJETO (
+        type: displayOnly
+        label {
+            label: Objeto
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @campos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+        }
+        source {
+            type: expression
+            language: plsql
+            plsqlExpression: :P2_OBJETO
+        }
+    )
+
+    pageItem P2_QUANTIDADE (
+        type: numberField
+        label {
+            label: Quantidade
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @campos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            type: expression
+            language: plsql
+            plsqlExpression: :P2_QUANTIDADE
+        }
+    )
+
+    pageItem P2_VALOR_UNITARIO (
+        type: numberField
+        label {
+            label: Valor unitário
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @campos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            type: expression
+            language: plsql
+            plsqlExpression: :P2_VALOR_UNITARIO
+        }
+    )
+
+    pageItem P2_VALOR_EXECUTADO (
+        type: numberField
+        label {
+            label: Valor executado
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @campos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: 0
+        }
+        source {
+            type: expression
+            language: plsql
+            plsqlExpression: :P2_VALOR_EXECUTADO
+        }
+    )
+
+    pageItem P2_VALOR_TOTAL (
+        type: displayOnly
+        settings {
+            sendOnPageSubmit: false
+        }
+        label {
+            label: Valor total
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @campos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            formatMask: FM999G999G990D00
+        }
+        source {
+            type: expression
+            language: plsql
+            plsqlExpression: ROUND(NVL(:P2_QUANTIDADE, 0) * NVL(:P2_VALOR_UNITARIO, 0), 2)
+        }
+        security {
+            sessionStateProtection: unrestricted
+        }
+    )
+
+    pageItem P2_OBSERVACAO (
+        type: textarea
+        label {
+            label: Observação da execução
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @campos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+        }
+        validation {
+            maxLength: 200
+        }
+        source {
+            type: expression
+            language: plsql
+            plsqlExpression: :P2_OBSERVACAO
+        }
+    )
+
+    dynamicAction recalcular-total-quantidade (
+        name: Recalcular total pela quantidade
+        execution {
+            sequence: 10
+        }
+        when {
+            event: change
+            selectionType: items
+            items: P2_QUANTIDADE
+        }
+
+        action recalcular-total-quantidade-valor (
+            name: Recalcular total
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P2_VALOR_TOTAL
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            settings {
+                type: plsqlExpression
+                itemsToSubmit: P2_QUANTIDADE,P2_VALOR_UNITARIO
+                plsqlExpression: TO_CHAR(ROUND(NVL(:P2_QUANTIDADE, 0) * NVL(:P2_VALOR_UNITARIO, 0), 2))
+            }
+        )
+
+    )
+
+    dynamicAction recalcular-total-valor-unitario (
+        name: Recalcular total pelo valor unitário
+        execution {
+            sequence: 20
+        }
+        when {
+            event: change
+            selectionType: items
+            items: P2_VALOR_UNITARIO
+        }
+
+        action recalcular-total-valor-unitario-valor (
+            name: Recalcular total
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P2_VALOR_TOTAL
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            settings {
+                type: plsqlExpression
+                itemsToSubmit: P2_QUANTIDADE,P2_VALOR_UNITARIO
+                plsqlExpression: TO_CHAR(ROUND(NVL(:P2_QUANTIDADE, 0) * NVL(:P2_VALOR_UNITARIO, 0), 2))
+            }
+        )
+
+    )
+
+    button cancelar (
+        buttonName: CANCELAR
+        label: Cancelar
+        layout {
+            sequence: 10
+            region: @botoes
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button salvar (
+        buttonName: SALVAR
+        label: Salvar
+        layout {
+            sequence: 20
+            region: @botoes
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            type: standard
+            action: submitPage
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction cancelar-dialogo (
+        name: Cancelar diálogo
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancelar
+        }
+
+        action native-cancel-dialog (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process carregar-item (
+        name: Carregar item
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                select indice_dados_base,
+                       uf,
+                       objeto,
+                       quantidade,
+                       valor_unitario,
+                       valor_total,
+                       valor_executado,
+                       observacao_execucao
+                  into :P2_INDICE,
+                       :P2_UF,
+                       :P2_OBJETO,
+                       :P2_QUANTIDADE,
+                       :P2_VALOR_UNITARIO,
+                       :P2_VALOR_TOTAL,
+                       :P2_VALOR_EXECUTADO,
+                       :P2_OBSERVACAO
+                  from faf_2021_itens
+                 where item_id = :P2_ITEM_ID;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 41200000000000000001
+        }
+        serverSideCondition {
+            type: requestIsNotContainedInValue
+            value: SALVAR
+        }
+    )
+
+    process salvar-execucao (
+        name: Salvar execucao
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  v_row faf_2021_itens%ROWTYPE;
+                  v_qtd NUMBER := :P2_QUANTIDADE;
+                  v_vu  NUMBER := :P2_VALOR_UNITARIO;
+                  v_ve  NUMBER := NVL(:P2_VALOR_EXECUTADO, 0);
+                  v_obs VARCHAR2(4000) := TRIM(:P2_OBSERVACAO);
+                  v_vt  NUMBER := ROUND(v_qtd * v_vu, 2);
+                  PROCEDURE reg(p_campo VARCHAR2, p_antes VARCHAR2, p_depois VARCHAR2) IS
+                  BEGIN
+                    IF NVL(p_antes, '~') <> NVL(p_depois, '~') THEN
+                      INSERT INTO historico_alteracoes (pagina, registro, campo, valor_anterior, valor_novo, alterado_por)
+                      VALUES ('faf-2021', :P2_ITEM_ID, p_campo, p_antes, p_depois, NVL(v('APP_USER'), USER));
+                    END IF;
+                  END;
+                BEGIN
+                  SELECT * INTO v_row FROM faf_2021_itens WHERE item_id = :P2_ITEM_ID;
+                  IF v_qtd < 0 OR v_vu < 0 OR v_ve < 0 THEN
+                    raise_application_error(-20010, 'Valores nao podem ser negativos.');
+                  END IF;
+                  IF INSTR(v_obs, '<') > 0 THEN
+                    raise_application_error(-20011, 'Observacao nao pode conter HTML.');
+                  END IF;
+                  UPDATE faf_2021_itens
+                     SET quantidade = v_qtd,
+                         valor_unitario = v_vu,
+                         valor_total = v_vt,
+                         valor_executado = v_ve,
+                         observacao_execucao = v_obs,
+                         atualizado_em = SYSTIMESTAMP
+                   WHERE item_id = :P2_ITEM_ID;
+                  reg('quantidade', TO_CHAR(v_row.quantidade), TO_CHAR(v_qtd));
+                  reg('valor_unitario', TO_CHAR(v_row.valor_unitario), TO_CHAR(v_vu));
+                  reg('valor_total', TO_CHAR(v_row.valor_total), TO_CHAR(v_vt));
+                  reg('valor_executado', TO_CHAR(v_row.valor_executado), TO_CHAR(v_ve));
+                  reg('observacao_execucao', v_row.observacao_execucao, v_obs);
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        successMessage {
+            successMessage: Item atualizado com sucesso.
+        }
+        advanced {
+            executionMappingIdentifier: 41200000000000000002
+        }
+        serverSideCondition {
+            whenButtonPressed: @salvar
+        }
+    )
+
+    process fechar-dialogo (
+        name: Fechar diálogo
+        type: closeDialog
+        settings {
+            showSuccessMessages: true
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 41200000000000000003
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SALVAR
+        }
+    )
+
+)

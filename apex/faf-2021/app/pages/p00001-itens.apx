@@ -1,0 +1,305 @@
+page 1 (
+    name: Itens FAF 2021
+    alias: ITENS
+    title: Itens FAF 2021
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+
+    region itens (
+        name: Itens FAF 2021
+        title: Itens FAF 2021
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select item_id,
+                       indice_dados_base,
+                       uf,
+                       objeto,
+                       quantidade,
+                       valor_unitario,
+                       valor_total,
+                       valor_executado,
+                       case
+                         when valor_total > 0 then
+                           round(valor_executado / valor_total * 100, 2)
+                         else
+                           0
+                       end as percentual_executado,
+                       observacao_execucao,
+                       atualizado_em
+                  from faf_2021_itens
+                 order by indice_dados_base
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 2
+                items: {
+                    P2_ITEM_ID: \#ITEM_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span aria-label="Editar"><span class="fa fa-edit" aria-hidden="true" title="Editar"></span></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: Nenhum item encontrado.
+        }
+
+        column ITEM_ID (
+            type: hidden
+            heading {
+                heading: Item
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: varchar2
+                primaryKey: true
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column INDICE_DADOS_BASE (
+            type: plainText
+            heading {
+                heading: Índice
+                alignment: end
+            }
+            layout {
+                sequence: 2
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column UF (
+            type: plainText
+            heading {
+                heading: UF
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column OBJETO (
+            type: plainText
+            heading {
+                heading: Objeto
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column QUANTIDADE (
+            type: plainText
+            heading {
+                heading: Quantidade
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+            appearance {
+                formatMask: FM999G999G990D00
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column VALOR_UNITARIO (
+            type: plainText
+            heading {
+                heading: Valor unitário
+                alignment: end
+            }
+            layout {
+                sequence: 6
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+            appearance {
+                formatMask: FM999G999G990D00
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column VALOR_TOTAL (
+            type: plainText
+            heading {
+                heading: Valor total
+                alignment: end
+            }
+            layout {
+                sequence: 7
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+            appearance {
+                formatMask: FM999G999G990D00
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column VALOR_EXECUTADO (
+            type: plainText
+            heading {
+                heading: Valor executado
+                alignment: end
+            }
+            layout {
+                sequence: 8
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+            appearance {
+                formatMask: FM999G999G990D00
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column PERCENTUAL_EXECUTADO (
+            type: plainText
+            heading {
+                heading: Percentual executado
+                alignment: end
+            }
+            layout {
+                sequence: 9
+                columnAlignment: end
+            }
+            source {
+                dataType: number
+            }
+            appearance {
+                formatMask: FM990D00
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column OBSERVACAO_EXECUCAO (
+            type: plainText
+            heading {
+                heading: Observação da execução
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column ATUALIZADO_EM (
+            type: plainText
+            heading {
+                heading: Atualizado em
+                alignment: end
+            }
+            layout {
+                sequence: 11
+                columnAlignment: end
+            }
+            source {
+                dataType: date
+                timezoneAware: Y
+            }
+            appearance {
+                formatMask: DD/MM/YYYY HH24:MI
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+    )
+
+    dynamicAction atualizar-relatorio-apos-dialogo (
+        name: Atualizar relatório após o diálogo
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @itens
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @itens
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

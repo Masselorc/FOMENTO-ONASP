@@ -1,0 +1,7 @@
+authentication acesso-livre (
+    name: Acesso Livre
+    type: noAuth
+    settings {
+        username: visitante
+    }
+)

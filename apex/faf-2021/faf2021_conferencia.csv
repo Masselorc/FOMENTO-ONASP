@@ -1,0 +1,149 @@
+﻿item_id;indice_dados_base;uf;objeto;quantidade;valor_unitario;valor_total;valor_executado;observacao_execucao;instrumento
+faf2021_idx_0;0;AC;VEÍCULO DE PASSEIO TIPO SEDAN;1.00;125704.00;125704.00;125704.00;;FAF 2021
+faf2021_idx_1;1;AC;"Contratação de equipe técnica para OUVIDORIA (psicólogo, jurídico e estagiários) (24 meses)";1.00;308425.53;308425.53;0.00;;FAF 2021
+faf2021_idx_2;2;AP;Computador PC;3.00;16754.40;50263.20;50263.20;;FAF 2021
+faf2021_idx_3;3;AP;Notebook;2.00;12744.80;25489.60;25489.60;;FAF 2021
+faf2021_idx_4;4;AP;Mesas De Escritório Com Gavetas;3.00;2370.00;7110.00;0.00;;FAF 2021
+faf2021_idx_5;5;AP;Mesa Redonda Para Reunião;1.00;690.00;690.00;0.00;;FAF 2021
+faf2021_idx_6;6;AP;Mesa Auxiliar Para Impressora;3.00;894.00;2682.00;0.00;;FAF 2021
+faf2021_idx_7;7;AP;Cadeira Tipo Palito;6.00;1794.00;10764.00;0.00;;FAF 2021
+faf2021_idx_8;8;AP;Longarina Com 4 Cadeiras;2.00;1520.00;3040.00;0.00;;FAF 2021
+faf2021_idx_9;9;AP;Cadeira Escritório;3.00;1617.00;4851.00;0.00;;FAF 2021
+faf2021_idx_10;10;AP;Armário Pequeno;2.00;1479.80;2959.60;0.00;;FAF 2021
+faf2021_idx_11;11;AP;Armários Grande;1.00;810.00;810.00;0.00;;FAF 2021
+faf2021_idx_12;12;AP;Roteador;1.00;728.00;728.00;0.00;;FAF 2021
+faf2021_idx_13;13;AP;Bebedouro Torre Para Garrafão;2.00;1598.00;3196.00;0.00;;FAF 2021
+faf2021_idx_14;14;AP;Central De Ar 18.000 Btus;1.00;3579.90;3579.90;0.00;;FAF 2021
+faf2021_idx_15;15;AP;Arquivo;1.00;1206.00;1206.00;0.00;;FAF 2021
+faf2021_idx_16;16;AP;Caixa De Som Microfone;1.00;2873.30;2873.30;0.00;;FAF 2021
+faf2021_idx_17;17;AP;01 Televisor 42”;4.00;6756.00;27024.00;0.00;;FAF 2021
+faf2021_idx_18;18;AP;Tela De Projeção;1.00;830.00;830.00;0.00;;FAF 2021
+faf2021_idx_19;19;AP;Projeto/Datashow;1.00;2699.00;2699.00;0.00;;FAF 2021
+faf2021_idx_20;20;AP;Nobreak;3.00;2460.00;7380.00;0.00;;FAF 2021
+faf2021_idx_21;21;AL;"Nobreaks;";2.00;1036.00;2072.00;0.00;;FAF 2021
+faf2021_idx_22;22;AL;"Conjuntos de computadores de mesa (desktop);";3.00;4500.00;13500.00;0.00;;FAF 2021
+faf2021_idx_23;23;AL;"Scanners de mesa;";2.00;1700.00;3400.00;0.00;;FAF 2021
+faf2021_idx_24;24;AL;"câmeras WEB;";2.00;650.00;1300.00;0.00;;FAF 2021
+faf2021_idx_25;25;AL;"Cadeiras estofadas em tecido (ou similar), com encosto e sem braço;";6.00;600.00;3600.00;0.00;;FAF 2021
+faf2021_idx_26;26;AL;"Armários baixo em MDF, com duas portas com prateleiras internas - com chave;";2.00;900.00;1800.00;0.00;;FAF 2021
+faf2021_idx_27;27;AL;"Gaveteiros arquivo quatro gavetas para pasta suspensa;";2.00;759.67;1519.34;0.00;;FAF 2021
+faf2021_idx_28;28;AL;"Câmeras fotográficas digitais;";2.00;3589.66;7179.32;0.00;;FAF 2021
+faf2021_idx_29;29;AL;"Aparelhos telefônicos celular (smartphone);";2.00;4071.67;8143.34;1928.50;;FAF 2021
+faf2021_idx_30;30;AL;"Ar-condicionado de 12000 BTUs;";1.00;1780.97;1780.97;1546.00;;FAF 2021
+faf2021_idx_31;31;AL;"Nobreaks 1200VA;";2.00;1036.00;2072.00;0.00;;FAF 2021
+faf2021_idx_32;32;AL;"Roteador wireless;";1.00;520.00;520.00;0.00;;FAF 2021
+faf2021_idx_33;33;AL;"Aparelhos telefônicos fixos com identificador de chamadas;";2.00;380.00;760.00;0.00;;FAF 2021
+faf2021_idx_34;34;AL;"Bebedouros para garrafão de água 20L;";2.00;734.33;1468.66;0.00;;FAF 2021
+faf2021_idx_35;35;AL;"Repetidor wireless de sinal de internet;";1.00;350.00;350.00;0.00;;FAF 2021
+faf2021_idx_36;36;AL;Automóvel 1.0 com ar-condicionado;1.00;77480.08;77480.08;0.00;;FAF 2021
+faf2021_idx_37;37;AM;Contratação de equipe técnica para OUVIDORIA;1.00;308425.53;308425.53;0.00;;FAF 2021
+faf2021_idx_38;38;CE;"Televisão LED smart tv 32 polegadas;";1.00;1600.00;1600.00;0.00;;FAF 2021
+faf2021_idx_39;39;CE;"Microondas 20 litros;";1.00;600.00;600.00;0.00;;FAF 2021
+faf2021_idx_40;40;CE;"Gélagua de coluna para garrafão de 20 litros;";1.00;600.00;600.00;0.00;;FAF 2021
+faf2021_idx_41;41;CE;"Frigobar compacto 47 litros;";1.00;1300.00;1300.00;0.00;;FAF 2021
+faf2021_idx_42;42;CE;"Telefone celular smartphone;";2.00;1600.00;3200.00;0.00;;FAF 2021
+faf2021_idx_43;43;CE;"Telefone sem fio;";1.00;189.22;189.22;0.00;;FAF 2021
+faf2021_idx_44;44;CE;"Cortinas persianas;";1.00;1600.00;1600.00;0.00;;FAF 2021
+faf2021_idx_45;45;CE;"Aparelho de ar condicionado 22.000 BTUS com instalação;";2.00;3500.00;7000.00;0.00;;FAF 2021
+faf2021_idx_46;46;CE;"Gaveteiro volante MDP;";3.00;550.00;1650.00;0.00;;FAF 2021
+faf2021_idx_47;47;CE;"Mesa em ""L"";";3.00;1700.00;5100.00;0.00;;FAF 2021
+faf2021_idx_48;48;CE;"Armários baixos com duas portas 800x500x740 mm MDP;";2.00;850.00;1700.00;0.00;;FAF 2021
+faf2021_idx_49;49;CE;"Mesa de Reunião redonda com tampo em MDP 04 lugares;";1.00;1250.00;1250.00;0.00;;FAF 2021
+faf2021_idx_50;50;CE;"Escaninho baixo 900x500x740 MDP;";1.00;810.00;810.00;0.00;;FAF 2021
+faf2021_idx_51;51;CE;"Armário alto 2 portas 1600 x 900 x 500 mm.;";4.00;1200.00;4800.00;0.00;;FAF 2021
+faf2021_idx_52;52;CE;"Sofá estofado 2 lugares;";1.00;3000.00;3000.00;0.00;;FAF 2021
+faf2021_idx_53;53;CE;"Cadeira presidente giratória;";3.00;2100.00;6300.00;0.00;;FAF 2021
+faf2021_idx_54;54;CE;"Cadeiras fixas executivas com braço;";2.00;1400.00;2800.00;0.00;;FAF 2021
+faf2021_idx_55;55;CE;"Apoio ergonômico para os pés em poliestireno. Medidas aprox.: 400 mm x 300 mm;";3.00;100.00;300.00;0.00;;FAF 2021
+faf2021_idx_56;56;CE;"Pedestal para banner em alumínio, altura máxima 300 cm;";1.00;200.00;200.00;0.00;;FAF 2021
+faf2021_idx_57;57;CE;"Computador - CPU de 4 núcleos;";3.00;6500.00;19500.00;0.00;;FAF 2021
+faf2021_idx_58;58;CE;"Multifuncional Laser Monocromática;";2.00;4834.14;9668.28;0.00;;FAF 2021
+faf2021_idx_59;59;CE;"Tablet com conectividade mínima 3G;";2.00;1700.00;3400.00;0.00;;FAF 2021
+faf2021_idx_60;60;CE;"Notebook com requisitos mínimos de processamento. CPU de 4 núcleos ou mais;";2.00;5750.00;11500.00;0.00;;FAF 2021
+faf2021_idx_61;61;CE;"Projetor Cor Branca Resolução XGA;";1.00;4464.00;4464.00;0.00;;FAF 2021
+faf2021_idx_62;62;CE;"Nobreak;";3.00;1070.00;3210.00;0.00;;FAF 2021
+faf2021_idx_63;63;CE;"HD externo 1TB USB 3.0;";2.00;279.90;559.80;0.00;;FAF 2021
+faf2021_idx_64;64;CE;"Pendrive 32gb USB 3.0;";3.00;32.90;98.70;0.00;;FAF 2021
+faf2021_idx_65;65;CE;Monitor LED 24.;3.00;1200.00;3600.00;0.00;;FAF 2021
+faf2021_idx_66;66;DF;"Unidade móvel de ouvidoria, por meio de veículo automotor aparelhado com infraestrutura";1.00;350000.00;350000.00;0.00;;FAF 2021
+faf2021_idx_67;67;GO;"Microcomputadores do tipo Desktop;";3.00;6544.89;19634.67;0.00;;FAF 2021
+faf2021_idx_68;68;GO;Monitores;3.00;1301.94;3905.82;0.00;;FAF 2021
+faf2021_idx_69;69;MT;"Apoio ergonômico para pés;";2.00;66.32;132.64;132.64;;FAF 2021
+faf2021_idx_70;70;MT;"Fone de Ouvido Supra auricular;";2.00;200.00;400.00;400.00;;FAF 2021
+faf2021_idx_71;71;MT;Office.;3.00;2094.33;6282.99;0.00;;FAF 2021
+faf2021_idx_72;72;PB;"Ar condicionado split - 12.000 BTUs 220V;";1.00;2149.00;2149.00;0.00;;FAF 2021
+faf2021_idx_73;73;PB;"Notebook - processador Intel;";4.00;6349.00;25396.00;0.00;;FAF 2021
+faf2021_idx_74;74;PB;"Refrigerador degelo prático 240l;";1.00;1699.00;1699.00;0.00;;FAF 2021
+faf2021_idx_75;75;PB;"Frigobar, 45l, branco;";1.00;732.22;732.22;0.00;;FAF 2021
+faf2021_idx_76;76;PB;"TV de 32""";1.00;1599.00;1599.00;0.00;;FAF 2021
+faf2021_idx_77;77;PB;"HD Externo;";1.00;450.00;450.00;0.00;;FAF 2021
+faf2021_idx_78;78;PB;"TV de 50"";";2.00;2879.00;5758.00;0.00;;FAF 2021
+faf2021_idx_79;79;PB;"Microcomputador, inclusive monitor, processador 16M;";2.00;6409.99;12819.98;0.00;;FAF 2021
+faf2021_idx_80;80;PB;"Multifuncional -impressora;";1.00;1215.05;1215.05;0.00;;FAF 2021
+faf2021_idx_81;81;PB;"Triturador de documentos;";1.00;2699.00;2699.00;0.00;;FAF 2021
+faf2021_idx_82;82;PB;"Gelágua - bebedouro de coluna;";1.00;639.00;639.00;0.00;;FAF 2021
+faf2021_idx_83;83;PB;Fragmentadora de papel.;1.00;599.90;599.90;0.00;;FAF 2021
+faf2021_idx_84;84;PI;"Computadores;";3.00;6500.00;19500.00;0.00;;FAF 2021
+faf2021_idx_85;85;PI;"Nobreaks 1000 VAs;";3.00;900.00;2700.00;0.00;;FAF 2021
+faf2021_idx_86;86;PI;"Impressora Multifuncional;";1.00;1300.00;1300.00;0.00;;FAF 2021
+faf2021_idx_87;87;PI;Ar condicionado Split 12.000 btus.;1.00;1800.00;1800.00;0.00;;FAF 2021
+faf2021_idx_88;88;PR;"Câmera fotográfica;";1.00;6202.00;6202.00;0.00;;FAF 2021
+faf2021_idx_89;89;PR;"Cartão de memória;";2.00;150.00;300.00;0.00;;FAF 2021
+faf2021_idx_90;90;PR;"Mochila;";1.00;160.00;160.00;0.00;;FAF 2021
+faf2021_idx_91;91;PR;"Tripé para câmera;";1.00;400.00;400.00;0.00;;FAF 2021
+faf2021_idx_92;92;PR;"Impressora multifuncional;";1.00;4390.00;4390.00;0.00;;FAF 2021
+faf2021_idx_93;93;PR;"Notebook;";1.00;5722.00;5722.00;0.00;;FAF 2021
+faf2021_idx_94;94;PR;"HD externo;";1.00;357.00;357.00;0.00;;FAF 2021
+faf2021_idx_95;95;PR;"Webcam;";2.00;449.00;898.00;0.00;;FAF 2021
+faf2021_idx_96;96;PR;Microfone de mesa.;2.00;86.00;172.00;0.00;;FAF 2021
+faf2021_idx_97;97;RO;"Aquisição de Notebook;";2.00;5550.00;11100.00;0.00;;FAF 2021
+faf2021_idx_98;98;RO;"Aquisição de Computador de Mesa (Desktop);";2.00;5039.00;10078.00;0.00;;FAF 2021
+faf2021_idx_99;99;RO;"Aquisição de Monitor;";2.00;1499.00;2998.00;0.00;;FAF 2021
+faf2021_idx_100;100;RO;"Aquisição de Segundo Monitor;";2.00;1799.98;3599.96;0.00;;FAF 2021
+faf2021_idx_101;101;RO;"Aquisição de Nobreak;";2.00;2754.00;5508.00;0.00;;FAF 2021
+faf2021_idx_102;102;RO;"Aquisição de Pen Drive 32Gb;";2.00;49.90;99.80;0.00;;FAF 2021
+faf2021_idx_103;103;RO;"Aquisição de Headset;";2.00;235.00;470.00;0.00;;FAF 2021
+faf2021_idx_104;104;RO;"Aquisição de Gravador de voz digital - para atendimentos presenciais;";2.00;450.00;900.00;0.00;;FAF 2021
+faf2021_idx_105;105;RO;"Aquisição de Scanner de mesa;";1.00;1899.90;1899.90;0.00;;FAF 2021
+faf2021_idx_106;106;RO;"Aquisição de Web Cam;";2.00;539.90;1079.80;0.00;;FAF 2021
+faf2021_idx_107;107;RO;"Aquisição de Telefone com identificador de chamadas;";1.00;589.00;589.00;0.00;;FAF 2021
+faf2021_idx_108;108;RO;"Aquisição de Impressora Multifuncional;";1.00;3299.00;3299.00;0.00;;FAF 2021
+faf2021_idx_109;109;RO;"Aquisição de Teclado para computador;";2.00;180.00;360.00;0.00;;FAF 2021
+faf2021_idx_110;110;RO;"Aquisição de Mouse;";2.00;89.00;178.00;0.00;;FAF 2021
+faf2021_idx_111;111;RO;"Aquisição de Cadeiras para escritórios (presidente);";2.00;945.00;1890.00;0.00;;FAF 2021
+faf2021_idx_112;112;RO;"Aquisição de Cadeiras Executiva (com braço);";4.00;620.00;2480.00;0.00;;FAF 2021
+faf2021_idx_113;113;RO;"Aquisição de Armário de escritório 2 portas e com prateleiras - com chave;";1.00;730.00;730.00;0.00;;FAF 2021
+faf2021_idx_114;114;RO;"Aquisição de Gaveteiro 3 gavetas, com rodízio e chave;";2.00;520.00;1040.00;0.00;;FAF 2021
+faf2021_idx_115;115;RO;"Aquisição de Armário Baixo em MDF, com duas portas com prateleiras internas - com chave;";2.00;580.00;1160.00;0.00;;FAF 2021
+faf2021_idx_116;116;RO;"Aquisição de Câmera Fotográfica Digital de alta resolução;";1.00;5200.00;5200.00;0.00;;FAF 2021
+faf2021_idx_117;117;RO;"Aquisição de Mesa em L em em MDF 1,40 x 1,40 com 02 gavetas;";2.00;1100.00;2200.00;0.00;;FAF 2021
+faf2021_idx_118;118;RO;"Aquisição de Estofado de 02 lugares, de até 2m de comprimento;";1.00;2199.00;2199.00;0.00;;FAF 2021
+faf2021_idx_119;119;RO;Aquisição de Bebedouro para garrafão de 20 litros.;1.00;1151.00;1151.00;0.00;;FAF 2021
+faf2021_idx_120;120;RR;Notebook;3.00;6192.18;18576.54;11099.97;;FAF 2021
+faf2021_idx_121;121;SC;"Tablete;";2.00;2456.33;4912.66;0.00;;FAF 2021
+faf2021_idx_122;122;SC;"Web Câmeras;";8.00;339.00;2712.00;0.00;;FAF 2021
+faf2021_idx_123;123;SC;"HD’s externos;";1.00;315.00;315.00;0.00;;FAF 2021
+faf2021_idx_124;124;SC;"Notebook;";3.00;1530.00;4590.00;0.00;;FAF 2021
+faf2021_idx_125;125;SC;"Programa Editor de PDF, licença mensal";12.00;55.00;660.00;0.00;;FAF 2021
+faf2021_idx_126;126;SC;"Caixa de som para PC;";8.00;78.00;624.00;0.00;;FAF 2021
+faf2021_idx_127;127;SC;"Fone/Microfone para PC;";8.00;39.00;312.00;0.00;;FAF 2021
+faf2021_idx_128;128;SC;Telefone com identificador.;3.00;938.00;2814.00;0.00;;FAF 2021
+faf2021_idx_129;129;SP;"Sofá recepção 03 lugares;";1.00;1298.00;1298.00;1077.00;Anexo FUNDO A FUNDO 2021 CAPITAL (26881121);FAF 2021
+faf2021_idx_130;130;SP;"Cadeira de escritório ergonômica com base giratória;";9.00;1099.91;9899.19;4212.00;;FAF 2021
+faf2021_idx_131;131;SP;"Mesa para escritório em L;";2.00;1339.36;2678.72;1460.00;;FAF 2021
+faf2021_idx_132;132;SP;"Geladeira frost free duplex 389l;";1.00;3289.00;3289.00;2949.00;;FAF 2021
+faf2021_idx_133;133;SP;"Persiana vertical PVC (m²);";1.00;135.50;135.50;0.00;;FAF 2021
+faf2021_idx_134;134;SP;"Teclado USB com fio;";13.00;87.67;1139.71;0.00;;FAF 2021
+faf2021_idx_135;135;SP;"Mouse óptico USB preto;";13.00;23.36;303.68;0.00;;FAF 2021
+faf2021_idx_136;136;SP;"Etiqueta inkjet+laser A5 9,0x32,0 multiusos.";10.00;8.20;82.00;0.00;;FAF 2021
+faf2021_idx_137;137;TO;"Mesa Reta;";2.00;1100.00;2200.00;0.00;;FAF 2021
+faf2021_idx_138;138;TO;"Cadeira presidente operativa;";2.00;2600.00;5200.00;1861.34;;FAF 2021
+faf2021_idx_139;139;TO;"Cadeira executiva fixa sem braços;";4.00;820.00;3280.00;1391.40;;FAF 2021
+faf2021_idx_140;140;TO;"Armário baixo com 2 portas;";1.00;1423.00;1423.00;0.00;;FAF 2021
+faf2021_idx_141;141;TO;"Armário alto com 2 portas, 4 prateleiras;";1.00;2443.00;2443.00;0.00;;FAF 2021
+faf2021_idx_142;142;TO;"Ar-condicionado 18.000 btus;";1.00;3200.00;3200.00;3214.83;;FAF 2021
+faf2021_idx_143;143;TO;"CPU Desktop Dll opt 3000;";1.00;4838.00;4838.00;4838.00;;FAF 2021
+faf2021_idx_144;144;TO;"Monitor Dell 21,5 pol full;";1.00;1380.00;1380.00;1380.00;;FAF 2021
+faf2021_idx_145;145;TO;"Monitor Led com tela de 19,5"" mínimo;";1.00;951.90;951.90;951.90;;FAF 2021
+faf2021_idx_146;146;TO;"Nobreak;";2.00;1100.00;2200.00;1792.80;;FAF 2021
+faf2021_idx_147;147;TO;"Notebook;";1.00;8000.00;8000.00;7100.00;;FAF 2021

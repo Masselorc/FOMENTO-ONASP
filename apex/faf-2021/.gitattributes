@@ -1,0 +1,2 @@
+/app/**/*.apx text eol=lf
+/app/**/*.json text eol=lf
