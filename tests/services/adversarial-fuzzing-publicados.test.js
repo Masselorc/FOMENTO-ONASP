@@ -89,7 +89,7 @@ test("Proba 2: Fuzzing Recursivo de Nós: Sem NaN, Sem Infinity, Sem Injeção e
       }
 
       if (typeof obj === "number") {
-        assert.ok(Number.isFinite(obj), `${nome} [${pathAtual}] valor numerico nao finito: ${obj}`);
+        assert.ok(Number.isFinite(obj), `${nome} [${pathAtual}] valor numerico nao finito (valor omitido)`);
         assert.ok(!Number.isNaN(obj), `${nome} [${pathAtual}] valor numerico NaN`);
         return;
       }
@@ -126,7 +126,7 @@ test("Proba 2: Fuzzing Recursivo de Nós: Sem NaN, Sem Infinity, Sem Injeção e
 
       if (typeof obj === "object") {
         for (const [k, v] of Object.entries(obj)) {
-          assert.ok(!/[\x00-\x1F]/.test(k), `${nome} [${pathAtual}] chave com caracteres de controle: ${k}`);
+          assert.ok(!/[\x00-\x1F]/.test(k), `${nome} [${pathAtual}] chave com caracteres de controle (conteudo omitido)`);
           fuzzerRecursivo(v, pathAtual ? `${pathAtual}.${k}` : k);
         }
       }
@@ -150,7 +150,7 @@ test("Proba 3: Auditoria Algoritmica de CPF e Dados Pessoais (LGPD)", () => {
       assert.equal(
         ehCpfValido,
         false,
-        `${nome} contem numero de 11 digitos que passa no algoritmo de validacao de CPF: ${seq}`
+        `${nome} contem numero de 11 digitos que passa no algoritmo de validacao de CPF (valor omitido)`
       );
     }
 
@@ -159,7 +159,7 @@ test("Proba 3: Auditoria Algoritmica de CPF e Dados Pessoais (LGPD)", () => {
     assert.equal(
       matchesFormatados.length,
       0,
-      `${nome} contem padrao formatado de CPF: ${JSON.stringify(matchesFormatados)}`
+      `${nome} contem padrao formatado de CPF; ocorrencias: ${matchesFormatados.length} (valores omitidos)`
     );
   }
 });
@@ -212,10 +212,10 @@ test("Proba 4: Invariancia Relacional e Referencial Cruzada entre os 6 Datasets"
   assert.equal(resumo.totais.formalizacaoProfor, 14);
   assert.equal(form.resumo.totalRepasse, 2800000);
   for (const uf of form.ufsAutorizadas) {
-    assert.ok(UFS_VALIDAS.has(uf), `Formalizacao com UF invalida: ${uf}`);
+    assert.ok(UFS_VALIDAS.has(uf), "Formalizacao com UF invalida (valor omitido)");
   }
   for (const uf of form.ufsCondicaoSuspensiva) {
-    assert.ok(form.ufsAutorizadas.includes(uf), `UF suspensa ${uf} nao esta entre as autorizadas`);
+    assert.ok(form.ufsAutorizadas.includes(uf), "Formalizacao com UF suspensa fora das autorizadas (valor omitido)");
   }
 
   // 5. Orçamento 2026

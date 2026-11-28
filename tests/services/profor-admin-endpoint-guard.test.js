@@ -352,14 +352,15 @@ test("frontend não pede nem envia senha nas ações locais do PROFOR 2022", () 
   assert.doesNotMatch(app, /PROFOR_ADMIN_TOKEN/);
 });
 
-test(".env.example mantém a senha para outros módulos e documenta a exceção PROFOR local", () => {
+test(".env.example configura Postgres e loopback sem sugerir senha de edição ativa", () => {
   const exemplo = ler(".env.example");
-  assert.match(exemplo, /^ONASP_EDIT_PASSWORD=troque_esta_senha$/m);
-  assert.match(exemplo, /PROFOR 2022[\s\S]*?não dependem mais desta variável/);
+  assert.match(exemplo, /^DATABASE_URL=$/m);
+  assert.match(exemplo, /^HOST=127\.0\.0\.1$/m);
+  assert.doesNotMatch(exemplo, /^ONASP_EDIT_PASSWORD=/m);
   assert.match(exemplo, /^PROFOR_ADMIN_TOKEN=$/m);
 });
 
-test("outros módulos continuam protegidos por validarSenhaEdicao", () => {
+test("outros módulos preservam a interface legada validarSenhaEdicao, sem autenticação", () => {
   for (const arquivo of [
     "backend/services/parametros-minimos-service.js",
     "backend/services/formalizacao-profor-service.js",

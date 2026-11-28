@@ -16,9 +16,7 @@ Ele não é lista de bugs presumidos. Registre aqui apenas pendências evidencia
 
 ## Pendências críticas
 
-Nenhuma pendência crítica está registrada neste arquivo no momento.
-
-Use esta seção apenas para bloqueios reais evidenciados, como indisponibilidade da aplicação, perda de dados, falha de publicação estática, regressão de regra de negócio ou risco de vazamento de informação.
+- **Revisão de divulgação e fontes rastreadas (28/11/2026):** concluir a avaliação de dados pessoais em fontes versionadas, contatos nominais, texto livre e histórico Git. A lista de arquivos do Pages não protege a árvore pública do repositório. Coordenar eventual retirada e guarda privada com o responsável pelos dados, sem reproduzir valores ou anexos na discussão pública. Evidência e limites: `docs/DATA_PUBLICATION.md` e `docs/REVIEW.md`.
 
 ## Pendências de memória e documentação
 
@@ -45,12 +43,14 @@ Pendências futuras não críticas:
 
 ## Pendências técnicas da aplicação
 
-Nenhuma pendência técnica específica da aplicação está registrada aqui sem evidência adicional.
-
-Quando houver novo item, registrar a página, rota, serviço ou arquivo afetado, a evidência observada, o impacto e a validação esperada.
+- **Dependência SheetJS:** `xlsx` 0.18.5 permanece no Node e no navegador; atualizar as duas distribuições com origem/integridade verificadas e regressão de importação/exportação. Referências oficiais e limites em `SECURITY.md`.
+- **Inicialização PostgreSQL:** consolidar migrations e fixtures sintéticas; separar mudanças de schema, inserções e backfills das rotinas comuns de inicialização/leitura. O schema preliminar não é instalação limpa validada. Ver `docs/ARCHITECTURE.md` e `docs/DEVELOPMENT.md`.
+- **Publicação:** aguardar inicialização no comando exportador e verificar coerência do conjunto de sete arquivos sob falha parcial. O rename individual não é transação entre datasets. Plano e critérios em `ROADMAP.md`.
+- **Assets browser:** fixar versões e verificar integridade/hospedagem dos scripts externos; avaliar CSP compatível. O guard de origem não protege de código carregado na própria origem.
 
 ## Pendências de validação e testes
 
+- **Baseline 28/11/2026:** reconciliar cinco casos que esperam nove itens de orçamento contra oito no snapshot; três casos PAD exigem 568 linhas contra 564 no relatório commitado; três arquivos de testes dependem do binding SQLite legado ausente na instalação com scripts desabilitados. Não alterar registros ou reduzir limites para aprovar testes. A execução final registrou 689 aprovados, 11 falhas e 20 pulados; os 43 testes focados passaram. Detalhes em `docs/REVIEW.md`.
 - Padronizar seletores E2E estáveis, preferencialmente `data-testid`, para cobrir fluxos críticos sem depender de texto visível ou estrutura visual.
 - Ampliar testes E2E gradualmente com fluxos reais, não apenas visibilidade de views.
 - Priorizar nos testes E2E: Dashboard inicial, Parâmetros Mínimos, Formalização PROFOR 2026, Orçamento 2026 e Status do Sistema.
@@ -59,19 +59,22 @@ Quando houver novo item, registrar a página, rota, serviço ou arquivo afetado,
 
 ## Pendências de dados e publicação estática
 
-- Documentar critérios para quando executar `npm run publicar:dados` e quando evitar republicação.
-- Documentar o uso operacional de `SKIP_PUBLICAR_DADOS=1` em commits que não tratem de dados publicados.
 - Manter monitoramento de churn indevido de timestamp em `frontend/data/publicados/*.json`.
-- Documentar a relação entre fontes locais, serviços de publicação e JSONs públicos quando a memória de fluxo de dados for consolidada.
+- Aplicar o procedimento documentado em `docs/DATA_PUBLICATION.md` a cada nova liberação de dados; consolidar referências equivalentes na memória antiga quando esta for revisada.
 
 ## Pendências institucionais/documentais
 
+- Confirmar titularidade dos direitos do código e autoridade para licenciá-lo antes de inserir MIT ou Apache 2.0. `docs/LICENSING.md` registra opções e escopo; nenhuma licença foi aplicada nesta preparação.
+- Medir adoção, tempo de trabalho e resultados antes de alegar impacto realizado. `docs/IMPACT.md` comprova agregados do snapshot de 04/11/2026, não economia financeira nem implantação em todas as UFs.
 - Manter a memória institucional apenas em Markdown tratado, sintético, operacional e não sensível.
 - Não copiar documentos SEI integrais, PDFs, DOCX, XLSX, imagens, bancos, logs ou anexos brutos para a memória.
 - Quando arquivos institucionais forem resumidos futuramente, registrar fonte, escopo e limitação sem expor dado sensível.
 
 ## Itens concluídos recentemente
 
+- Preparação de 28/11/2026: README em inglês, arquitetura, operação, evidências de impacto, licenciamento pendente, segurança, publicação de dados e roadmap público. Revisão e verificações em `docs/REVIEW.md`.
+- Guarda HTTP de loopback/mesma origem e montagem `_site` por lista de arquivos/tipos permitidos, com testes sintéticos. Logs explícitos de teste deixam de reproduzir identificadores encontrados. As mudanças não equivalem a autenticação de usuários nem a aprovação de dados para divulgação.
+- Critérios de geração de snapshots e uso de `SKIP_PUBLICAR_DADOS=1` documentados em `docs/DEVELOPMENT.md` e `docs/DATA_PUBLICATION.md`.
 - `AGENTS.md` e `memoria/INDEX.md` foram consolidados como protocolo operacional e roteador da memória.
 - Base mínima de validação agentic foi criada com scripts de validação de JSON, sintaxe e Playwright.
 - Script `validar:setup` foi adicionado para instalar Chromium do Playwright quando necessário.

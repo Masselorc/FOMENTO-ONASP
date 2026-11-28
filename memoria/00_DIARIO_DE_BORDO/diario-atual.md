@@ -1,5 +1,19 @@
 # Diário de bordo
 
+## 28/11/2026 — Preparação documental e controles de publicação
+
+- Pedido: README profissional em inglês, licença condicionada à titularidade, arquitetura, demonstração de resultados/impacto, roadmap público e revisão de segurança/dados.
+- Base: `76365e5047c4e9a4a9b853661d9160d69b614f7b`; mudanças preparadas na branch `docs/public-interest-readiness` para revisão antes de integrar à branch que publica o Pages.
+- Documentação: criados `README.md`, `ROADMAP.md`, `SECURITY.md` e `docs/ARCHITECTURE.md`, `DEVELOPMENT.md`, `IMPACT.md`, `LICENSING.md`, `DATA_PUBLICATION.md`, `REVIEW.md`. `.env.example` agora exige configuração PostgreSQL e deixa de sugerir senha de edição ativa.
+- Evidência: agregados conferidos no snapshot de 04/11/2026; painel com R$ 15.022.372,24, 180 registros e 24 UFs. Os diagnósticos têm 28 unidades para 27 UFs. As métricas não comprovam economia, adoção ou resultados institucionais causados pelo software.
+- Código: guarda HTTP valida loopback, Host/porta, Origin e metadados do navegador; elimina CORS curinga e trata caminhos malformados. Preservada a ausência deliberada de senha; não há autenticação por usuário. Abrir UI e API na mesma origem local.
+- Pages: `npm run build:pages` valida JSONs e monta `_site` com lista explícita; sete JSONs fixos, tipos/diretórios autorizados, recusa de symlinks e substituição sem arquivos antigos. Workflow testa guard/builder antes de montagem/upload. Sem dependência nova.
+- Proteção de logs: seis mensagens explícitas do teste adversarial passam a omitir valores encontrados; isso não saneia todas as exceções ou diffs possíveis. Não publicar logs completos sem revisão.
+- Validação: JSON aprovado; sintaxe de 114 arquivos aprovada; 43 testes focados aprovados; build com 47 arquivos e sete JSONs, bytes preservados. Suíte geral: baseline 675 pass/11 fail/20 skip; final 689 pass/11 fail/20 skip, mesmos casos falhos. Falhas anteriores e limitação do binding SQLite com scripts de instalação desabilitados estão em `docs/REVIEW.md`.
+- Preservação: hashes de 128 arquivos de dados comparados sem alteração; nenhum PostgreSQL acessado, servidor operacional iniciado, snapshot regenerado, fonte bruta incorporada ou atualização externa executada. Nenhuma licença aplicada e nenhum deploy solicitado nesta preparação.
+- Pendências: confirmar titularidade/autorização; concluir revisão e eventual retirada coordenada de fontes/dados históricos; atualizar SheetJS em Node/browser; reconciliar testes e consolidar instalação PostgreSQL. Achados não reproduzem dados pessoais no patch público.
+- Risco e reversão: o guard passa a negar acessos de outra origem/porta ou fora de loopback; previews separados devem usar o modo estático. Reverter apenas o commit desta preparação preserva o estado anterior, mas também remove esses controles. Não reescrever histórico nem alterar registros como atalho de rollback.
+
 ## 04/11/2026 — Tray icon bonito para o FOMENTO-ONASP
 - Tarefa: ícone na bandeja do Windows para abrir o programa (clique esquerdo), ir direto aos menus principais (clique direito) e encerrar tudo incluindo o processo `node`. Reaproveitar ícone preto/prata já criado para o atalho da área de trabalho.
 - Implementado: `scripts/windows/fomento-tray.ps1` — `NotifyIcon` nativo PowerShell 5.1, tooltip "FOMENTO ONASP - servidor local (clique direito para opções)", balão "Servidor ativo. Clique direito no icone para controlar.", 11 atalhos diretos na ordem do sidebar (Painel Geral, Detalhamento por Estado, Formalização PROFOR 2026, PROFOR 2022, FAF 2021, Doações 2023, Contatos UFs, Parâmetros Mínimos, Orçamento 2026, Sistema, Revisão de divergências) + separador + Reiniciar/Encerrar com confirmação; Encerrar mata só PID da porta 8790 ou PID salvo confirmado como `node` de `backend/server.js`, nunca mass-kill; `frontend/js/app.js` — deep link `?view=` com whitelist `VIEWS_TRAY` e fallback dashboard, preserva `proforSubview=registros-pad`.
