@@ -1,6 +1,7 @@
 {
   "scripts": {
     "start": "node backend/server.js",
+    "build:pages": "node scripts/build-pages.js",
     "import:parametros-minimos": "node backend/scripts/importar-parametros-minimos.js",
     "publicar:dados": "node backend/scripts/publicar-dados-estaticos.js",
     "publicar:contatos": "node backend/scripts/publicar-contatos-estaticos.js",

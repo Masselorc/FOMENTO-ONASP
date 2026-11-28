@@ -1,10 +1,10 @@
 const fs = require("fs");
 const http = require("http");
-const os = require("os");
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, "..", ".env"), quiet: true });
 
 const { prepararBanco } = require("./db/preparar-banco");
+const { validarRequisicaoLocal } = require("./services/local-request-guard-service");
 const {
   listarParametrosMinimos,
   salvarParametrosMinimos,
@@ -173,9 +173,6 @@ function enviarJson(res, statusCode, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(statusCode, {
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-Profor-Admin-Token, Authorization",
     "Content-Length": Buffer.byteLength(body)
   });
   res.end(body);
@@ -418,26 +415,10 @@ function caminhoEstaticoPermitido(caminhoRelativoNormalizado) {
   return PREFIXOS_ESTATICOS_PERMITIDOS.some((prefixo) => caminhoRelativoNormalizado.startsWith(prefixo));
 }
 
-function obterUrlsRede(porta) {
-  return Object.values(os.networkInterfaces())
-    .flat()
-    .filter((item) => item && item.family === "IPv4" && !item.internal)
-    .map((item) => `http://${item.address}:${porta}/index.html`);
-}
-
 function exibirMensagemServidor() {
   console.log("Aplicação ONASP disponível em:");
   console.log(`- Local: http://localhost:${port}/index.html`);
-
-  if (host === "0.0.0.0" || host === "::") {
-    const urlsRede = obterUrlsRede(port);
-    if (urlsRede.length) {
-      urlsRede.forEach((endereco) => console.log(`- Rede: ${endereco}`));
-      return;
-    }
-  }
-
-  console.log(`- Host configurado: http://${host}:${port}/index.html`);
+  console.log("- Acesso restrito a loopback e à mesma origem; não exponha por proxy ou túnel.");
 }
 
 async function rotearApi(req, res, pathname) {
@@ -474,9 +455,6 @@ async function rotearApi(req, res, pathname) {
       res.writeHead(200, {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "Content-Disposition": "attachment; filename=\"parametros-minimos.xlsx\"",
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
         "Content-Length": buffer.length
       });
       res.end(buffer);
@@ -508,9 +486,6 @@ async function rotearApi(req, res, pathname) {
       res.writeHead(200, {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "Content-Disposition": "attachment; filename=\"formalizacao-profor.xlsx\"",
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
         "Content-Length": buffer.length
       });
       res.end(buffer);
@@ -569,9 +544,6 @@ async function rotearApi(req, res, pathname) {
       res.writeHead(200, {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "Content-Disposition": "attachment; filename=\"orcamento-2026.xlsx\"",
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
         "Content-Length": buffer.length
       });
       res.end(buffer);
@@ -1106,9 +1078,6 @@ async function rotearApi(req, res, pathname) {
         res.writeHead(200, {
           "Content-Type": "text/csv; charset=utf-8",
           "Content-Disposition": "attachment; filename=\"logs-operacionais.csv\"",
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type",
           "Content-Length": buffer.length,
         });
         res.end(buffer);
@@ -1125,9 +1094,6 @@ async function rotearApi(req, res, pathname) {
       res.writeHead(200, {
         "Content-Type": "application/json; charset=utf-8",
         "Content-Disposition": "attachment; filename=\"logs-operacionais.json\"",
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
         "Content-Length": body.length,
       });
       res.end(body);
@@ -1274,16 +1240,16 @@ prepararBanco().catch((erro) => {
   process.exit(1);
 }).then(() => {
   const server = http.createServer((req, res) => {
-    const parsed = new URL(req.url, `http://${req.headers.host || "localhost"}`);
-    const pathname = decodeURIComponent(parsed.pathname || "/");
+    const acesso = validarRequisicaoLocal(req);
+    if (!acesso.ok) {
+      enviarJson(res, acesso.statusCode, { success: false, message: acesso.message });
+      return;
+    }
+    const { pathname } = acesso;
 
     if (pathname.startsWith("/api/")) {
       if (req.method === "OPTIONS") {
-        res.writeHead(204, {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, X-Profor-Admin-Token, Authorization"
-        });
+        res.writeHead(204);
         res.end();
         return;
       }

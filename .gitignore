@@ -10,6 +10,7 @@ test-results/
 blob-report/
 .playwright-cli/
 tmp/
+_site/
 
 # Memória versionada parcialmente
 # Versionar notas Markdown e dados tratados não sensíveis.

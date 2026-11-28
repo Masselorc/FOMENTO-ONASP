@@ -2,6 +2,7 @@ const { spawnSync } = require("node:child_process");
 
 const ARQUIVOS = [
   "backend/server.js",
+  "backend/services/local-request-guard-service.js",
   "backend/db/database.js",
   "backend/db/init-db.js",
   "backend/db/preparar-banco.js",
@@ -87,10 +88,13 @@ const ARQUIVOS = [
   "frontend/js/core/ui-components.js",
   "frontend/js/core/view-errors.js",
   "scripts/validar-json-publicados.js",
+  "scripts/build-pages.js",
   "scripts/configurar-git-hooks.js",
   "playwright.config.js",
   "tests/e2e/app.spec.js",
   "tests/services/validacoes-services.test.js",
+  "tests/services/local-request-guard.test.js",
+  "tests/services/build-pages.test.js",
   "tests/services/profor-pad-decisao-aplicacao.test.js",
   "tests/services/profor-pad-seguranca-pre-ativacao.test.js",
   "tests/services/profor-admin-endpoint-guard.test.js",

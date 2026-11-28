@@ -1,7 +1,7 @@
 function validarSenhaEdicao() {
-  // Aplicação local: sem exigência de senha de edição. A única proteção
-  // operacional mantida é a exigência de DATABASE_URL no boot
-  // (backend/db/preparar-banco.js).
+  // Compatibilidade com módulos legados: edição local não usa senha.
+  // A fronteira HTTP é validada por local-request-guard-service, no servidor;
+  // DATABASE_URL configura o banco. Nenhum dos dois autentica o operador.
   return true;
 }
 
